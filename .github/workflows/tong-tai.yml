@@ -37,6 +37,15 @@ jobs:
           python -m venv ~/venv
           ~/venv/bin/pip install -r ke_chuyen/requirements.txt
           ~/venv/bin/pip install vieneu --extra-index-url https://download.pytorch.org/whl/cpu
+      - name: Nho tinyasr
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/tinyasr
+          key: tinyasr-${{ runner.os }}-c2e03f26-v1
+      - name: Cai tinyasr
+        continue-on-error: true
+        timeout-minutes: 5
+        run: bash .github/cai_tinyasr.sh
       - run: |
           for f in tong_tai/giong_*/loi.json; do d=$(dirname $f); ~/venv/bin/python tong_tai/doc_giong.py $f $d; done
       - run: |

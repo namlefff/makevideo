@@ -53,6 +53,15 @@ jobs:
           ~/venv/bin/pip install vieneu==3.8.7 tokenizers==0.22.2 huggingface-hub==1.33.0 --extra-index-url https://download.pytorch.org/whl/cpu
       - name: Cai trinh ve
         run: ~/venv/bin/playwright install --with-deps chromium-headless-shell || ~/venv/bin/playwright install chromium
+      - name: Nho tinyasr
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/tinyasr
+          key: tinyasr-${{ runner.os }}-c2e03f26-v1
+      - name: Cai tinyasr
+        continue-on-error: true
+        timeout-minutes: 5
+        run: bash .github/cai_tinyasr.sh
       - name: Dung phim
         env:
           JOB: ${{ inputs.job }}

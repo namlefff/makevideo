@@ -6,6 +6,8 @@ import base64, difflib, json, os, re, subprocess, sys, time, unicodedata
 import numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter, lfilter, resample_poly
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import nghe_lai
 
 HERE = os.path.dirname(os.path.abspath(__file__)); GOC = os.path.dirname(HERE); SR = 44100; FPS = 30
 FF = os.environ.get('FFMPEG', 'ffmpeg')
@@ -44,7 +46,7 @@ def giong_bac(g):
     return g if any(b.lower() in g.lower() for b in GIONG_BAC) else 'Thiện Minh'
 
 def doc_giong(loi, work):
-    """Đọc mỗi câu vài lượt, cho Whisper nghe lại, giữ lượt rõ chữ nhất."""
+    """Đọc mỗi câu vài lượt, cho máy nghe lại, giữ lượt rõ chữ nhất."""
     rx, mp = phat_am(); ra = []
     if os.environ.get('FAKE_TTS'):
         for l in loi:
@@ -69,10 +71,8 @@ def doc_giong(loi, work):
             p = os.path.join(work, f'g{i:03d}_im.wav'); n = int(SR * max(1, len(chu.split()) / 4)); wavfile.write(p, SR, np.zeros(n, np.int16)); cam.append(l['loi']); log('  BỎ QUA câu không đọc được:', l['loi'][:60]); f = [p]
         giong_cua.append(g); tep.append((chu, f)); log(f'  giọng {i + 1}/{len(loi)} {g}: {chu[:50]}')
     kt = []; m = None
-    try:
-        from faster_whisper import WhisperModel
-        m = WhisperModel(os.environ.get('WHISPER', 'small'), device='cpu', compute_type='int8')
-    except Exception as e: log('Không có Whisper, lấy lượt đầu.', e)
+    try: ten, m, RO = nghe_lai.mo_may(log); log('Máy nghe lại:', ten)
+    except Exception as e: log('Không có máy nghe lại, lấy lượt đầu.', e)
     for i, (chu, f) in enumerate(tep):
         tot, best = -1, f[0]; nghe = ''
         if m:
@@ -81,12 +81,12 @@ def doc_giong(loi, work):
                 p = f[q]; q += 1
                 try:
                     a = resample_poly(doc_wav(p), 160, 441).astype(np.float32)      # 44,1 kHz -> 16 kHz
-                    s, _ = m.transcribe(np.concatenate([np.zeros(4800, np.float32), a, np.zeros(4800, np.float32)]), language='vi', beam_size=3); n = ' '.join(q.text for q in s).strip()
-                except Exception as e: log('Whisper lỗi, bỏ qua kiểm tra:', e); m = None; break
-                d = difflib.SequenceMatcher(None, so_chu(tron(chu)), so_chu(tron(n))).ratio()
+                    n = m(np.concatenate([np.zeros(4800, np.float32), a, np.zeros(4800, np.float32)]))
+                except Exception as e: log('Máy nghe lại lỗi, bỏ qua kiểm tra:', e); m = None; break
+                d = difflib.SequenceMatcher(None, so_chu(tron(nghe_lai.doc_so(chu))), so_chu(tron(nghe_lai.doc_so(n)))).ratio()
                 if d > tot: tot, best, nghe = d, p, n
                 if d > .985: break
-                if q == len(f) and tot < .92 and len(f) < LUOT + 3:          # chưa rõ chữ: đọc thêm lượt
+                if q == len(f) and tot < RO and len(f) < LUOT + 3:          # chưa rõ chữ: đọc thêm lượt
                     p2 = os.path.join(work, f'g{i:03d}_{len(f)}.wav')
                     try:
                         tts.save(tts.infer(chu, voice=giong_cua[i]), p2)

@@ -26,7 +26,7 @@ Trang này dành cho người muốn **tự dựng một bản cho mình**, ho�
 flowchart LR
   A[Bạn dán kịch bản<br>trên trang web] --> B[Cloudflare Worker<br>giữ mật khẩu, nhận lệnh]
   B --> C[GitHub Actions<br>máy dựng]
-  C --> D[VieNeu-TTS đọc lời<br>Whisper nghe lại]
+  C --> D[VieNeu-TTS đọc lời<br>tinyasr nghe lại]
   D --> E[Trình duyệt ẩn<br>vẽ từng khung hình]
   E --> F[ffmpeg ghép<br>hình và tiếng]
   F --> G[GitHub Releases<br>cất video]
@@ -222,7 +222,7 @@ Không biết lập trình vẫn làm được nếu có một trợ lý AI vi�
 
 - **Bản xem thử và bản dựng thật dùng chung một mã vẽ.** Nhờ vậy xem sao ra vậy.
 - **Câu lệnh gửi cho AI lấy danh sách cảnh, nhân vật từ chính phần mềm.** Thêm một cảnh mới thì câu lệnh tự có cảnh đó.
-- **Cho máy nghe lại giọng đọc.** Mỗi câu đọc vài lượt, Whisper chép lại, giữ lượt giống kịch bản nhất.
+- **Cho máy nghe lại giọng đọc.** Mỗi câu đọc vài lượt, tinyasr chép lại, giữ lượt giống kịch bản nhất.
 - **Máy của GitHub không có card đồ họa.** Cài Mesa giúp vẽ 3D nhanh hơn từ 20 đến 50 lần so với bộ vẽ mặc định của Chrome.
 - **Khúc nào hỏng thì tự vẽ lại khúc đó,** đừng bắt làm lại cả phim.
 - **Luôn mở video thật ra xem.** Có lần máy báo thành công nhưng mấy giây đầu mất cả căn phòng.
@@ -250,6 +250,6 @@ Hãy tham khảo cách chia thư mục của kho https://github.com/kenhgt247/vi
 
 ## Xây trên những công cụ này
 
-[VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) (giọng đọc tiếng Việt) · [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (kiểm tra giọng) · [Playwright](https://playwright.dev) · [FFmpeg](https://ffmpeg.org) · [Mesa](https://mesa3d.org) · [Cloudflare Workers](https://workers.cloudflare.com) · [GitHub Actions](https://github.com/features/actions)
+[VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) (giọng đọc tiếng Việt) · [tinyasr](https://github.com/dkaraush/tinyasr) (nghe lại, kiểm tra giọng) · [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (dự phòng) · [Playwright](https://playwright.dev) · [FFmpeg](https://ffmpeg.org) · [Mesa](https://mesa3d.org) · [Cloudflare Workers](https://workers.cloudflare.com) · [GitHub Actions](https://github.com/features/actions)
 
 
