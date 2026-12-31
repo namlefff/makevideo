@@ -1,0 +1,1 @@
+NotoSerif-Bold.ttf: Noto Serif, bản quyền The Noto Project Authors, giấy phép SIL Open Font License 1.1 (toàn văn: engine/assets/OFL.txt).

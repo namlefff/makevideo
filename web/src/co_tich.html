@@ -1,0 +1,69 @@
+<!doctype html><html lang=vi><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Phim Cổ Tích</title>
+<link rel=apple-touch-icon href=/apple-touch-icon.png><link rel=manifest href=/manifest.webmanifest><meta name=theme-color content="#0f2b2b">
+<style>
+:root{--nen:#0f2b2b;--the:#17393a;--vien:#2c5653;--kem:#f0e8d6;--vang:#f4cb8b;--nhat:#a3bab2;--do:#f08664}
+*{box-sizing:border-box}body{margin:0;background:var(--nen);color:var(--kem);font:500 16px/1.55 'Segoe UI',-apple-system,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 18px 48px}h1{font:700 32px/1.25 Georgia,'Noto Serif',serif;margin:0 0 6px;text-wrap:balance}h2{font:700 22px/1.3 Georgia,'Noto Serif',serif;margin:0 0 4px}
+p{margin:0 0 12px;color:var(--nhat)}section{background:var(--the);border-radius:18px;padding:20px;margin-top:18px}
+label{display:block;font-weight:700;margin:16px 0 6px}textarea,input,select{width:100%;font:inherit;color:var(--kem);background:#0c2324;border:1.5px solid var(--vien);border-radius:12px;padding:12px}textarea{min-height:260px;resize:vertical}select{min-height:48px}
+:focus-visible{outline:3px solid var(--vang);outline-offset:2px}
+.doi{display:grid;grid-template-columns:1fr 1fr;gap:12px}.chon{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:0;padding:0;margin:14px 0 0}.chon legend{font-weight:700;padding:0;margin-bottom:6px}
+.chon label{margin:0;font-weight:500;border:1.5px solid var(--vien);border-radius:12px;padding:12px;cursor:pointer;color:var(--nhat)}.chon label b{display:block;color:var(--kem)}.chon input{position:absolute;opacity:0;width:1px;height:1px;padding:0}.chon label:has(:checked){border-color:var(--vang);background:#22494a}.chon label:has(:focus-visible){outline:3px solid var(--vang)}
+button,.nut{font:inherit;font-weight:700;line-height:1.2;min-height:48px;padding:12px 18px;border-radius:12px;border:1.5px solid var(--vien);background:none;color:var(--kem);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.chinh{background:var(--vang);border-color:var(--vang);color:#26221a}button:disabled{opacity:.5;cursor:default}#go{width:100%;margin-top:18px;font-size:18px;min-height:56px}
+.hang{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#dem{font-size:15px;margin:8px 0 0}.bao{color:var(--do);font-weight:600}
+#viec{border:1.5px solid var(--vang)}#viec p{margin:4px 0 0}
+.phim{display:grid;grid-template-columns:112px 1fr;gap:16px;padding:16px 0;border-top:1px solid var(--vien)}.phim:first-child{border:0}.phim h3{margin:0;font:700 19px/1.3 Georgia,'Noto Serif',serif}.phim small{color:var(--nhat);font-size:14px}.phim p{font-size:15px;margin:8px 0 0}
+.bia{padding:0;border:0;overflow:hidden;aspect-ratio:9/16;width:112px;background:#0c2324}.bia img{width:100%;height:100%;object-fit:cover;display:block}
+details{margin-top:10px}summary{cursor:pointer;color:var(--vang);font-weight:600;min-height:32px}#huong pre{white-space:pre-wrap;background:#0c2324;border-radius:12px;padding:14px;margin:8px 0;font:500 14px/1.6 Consolas,ui-monospace,monospace;color:var(--kem)}
+#login{position:fixed;inset:0;background:var(--nen);display:grid;place-items:center;z-index:60;padding:20px}#login[hidden]{display:none}#login form{background:var(--the);border-radius:18px;padding:24px;width:min(100%,360px)}#login button{width:100%;margin-top:12px}
+#noi{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--kem);color:#26221a;border-radius:12px;padding:12px 18px;font-weight:600;z-index:80;max-width:90vw}#noi[hidden]{display:none}
+@media(max-width:520px){.doi,.chon{grid-template-columns:1fr}.phim{grid-template-columns:88px 1fr;gap:12px}.bia{width:88px}}
+</style></head><body>
+<div id=login hidden><form id=lf><h2>Phim Cổ Tích</h2><p>Nhập mật khẩu, giống các trang khác.</p><input id=pw type=password autocomplete=current-password aria-label="Mật khẩu"><button class=chinh>Vào</button><p class=bao id=pwE></p></form></div>
+<main>
+<h1>Phim cổ tích</h1><p>Dán một truyện, máy vẽ tranh từng cảnh, đọc mỗi nhân vật một giọng rồi ghép thành video dọc.</p>
+<section>
+<label for=kb style="margin-top:0">Truyện hoặc kịch bản</label><textarea id=kb placeholder="Dán truyện vào đây"></textarea><p id=dem aria-live=polite></p>
+<div class=hang><button id=mau type=button>Xem kịch bản mẫu</button></div>
+<fieldset class=chon id=kieu><legend>Lời kể</legend><label><input type=radio name=gon value=1 checked><b>Kể gọn khoảng 1 phút</b>Máy kể lại ngắn, đủ ý</label><label><input type=radio name=gon value=0><b>Giữ nguyên truyện</b>Đọc hết từng câu, phim dài hơn</label></fieldset>
+<div class=doi><div><label for=giong>Giọng người kể</label><select id=giong><option>Ngọc Huyền<option>Đoan Trang<option>Trúc Ly<option>Mai Anh<option>Quỳnh Anh<option>Ngọc Linh<option>Minh Đức<option>Thiện Minh</select></div>
+<div><label for=nhac>Nhạc nền</label><select id=nhac><option value=nhe_nhang>Nhẹ nhàng<option value=tram_lang>Trầm lắng<option value=tuoi_sang>Tươi sáng<option value="">Không có nhạc</select></div></div>
+<button class=chinh id=go type=button disabled>Dựng phim</button>
+<details id=huong><summary>Tự chia cảnh và chọn giọng</summary><p style="margin-top:8px">Có dòng CẢNH thì máy giữ nguyên từng câu bạn viết. Dòng VAI không bắt buộc, dùng khi muốn tự chọn giọng cho nhân vật.</p><pre>TÊN: Rùa và Thỏ
+NHÃN: Ngụ ngôn
+VAI: Thỏ = Hải Đăng; Rùa = Minh Đức
+
+CẢNH: Thỏ và rùa đứng ở vạch xuất phát
+KỂ: Một hôm, rùa rủ thỏ chạy thi.
+Thỏ: Cậu mà cũng đòi thi với tớ à?</pre></details>
+</section>
+<section id=viec hidden aria-live=polite><h2 id=viect></h2><p id=viecs></p></section>
+<section><h2>Phim đã dựng</h2><div id=ds><p>Đang tải danh sách</p></div></section>
+</main><div id=noi role=status hidden></div>
+<script>
+(()=>{const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
+const nho=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}}
+let hn,ht,dang=false;const noi=t=>{$('noi').textContent=t;$('noi').hidden=false;clearTimeout(hn);hn=setTimeout(()=>$('noi').hidden=true,5000)}
+async function api(p,b){const r=await fetch(p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{}),d=await r.json().catch(()=>({}));if(r.status===401&&p!=='/api/login'){$('login').hidden=false;throw Error('Cần đăng nhập')}if(!r.ok)throw Error(d.error||'Lỗi '+r.status);return d}
+$('lf').onsubmit=async e=>{e.preventDefault();try{await api('/api/login',{pw:$('pw').value});location.reload()}catch(x){$('pwE').textContent=x.message}}
+const gon=()=>document.querySelector('[name=gon]:checked').value==='1',TOI=9000
+function xem(){const s=$('kb').value.trim(),canh=(s.match(/^\s*CẢNH\s*:/gmi)||[]).length,tu=canh?s.split('\n').filter(d=>!/^\s*(TÊN|NHÃN|VAI|CẢNH)\s*:/i.test(d)).join(' ').split(/\s+/).filter(Boolean).length:s.split(/\s+/).filter(Boolean).length
+ $('kieu').hidden=!!canh;$('kieu').style.display=canh?'none':'';const p=canh||!gon()?tu/170+.1:1.1,dai=s.length>TOI
+ $('dem').className=dai?'bao':'';$('dem').textContent=!s?'':dai?`Truyện dài ${s.length} ký tự, tối đa ${TOI}. Hãy chia thành nhiều phần.`:(canh?`${canh} cảnh, `:'')+`phim dài khoảng ${p<1?Math.round(p*60)+' giây':p.toFixed(1).replace('.',',')+' phút'}`
+ $('go').disabled=dang||s.length<40||dai;nho('ctweb',JSON.stringify({kb:$('kb').value,gon:gon(),giong:$('giong').value,nhac:$('nhac').value}))}
+for(const i of['kb','giong','nhac'])$(i).oninput=xem;$('kieu').onchange=xem
+$('mau').onclick=async()=>{if($('kb').value.trim()&&!confirm('Thay truyện đang có bằng kịch bản mẫu?'))return;try{const r=await fetch('/ct/mau.txt');if(!r.ok)throw 0;$('kb').value=await r.text();xem()}catch{noi('Chưa tải được kịch bản mẫu.')}}
+function viec(t,s){$('viec').hidden=!t;$('viect').textContent=t||'';$('viecs').textContent=s||''}
+function ban(b){dang=b;$('go').textContent=b?'Đang dựng một phim':'Dựng phim';xem()}
+async function theo(id){clearTimeout(ht);ban(true);try{const s=await api('/api/ct/trangthai/'+id);if(s.state==='xong'||s.state==='loi'){nho('ctjob',null);ban(false);if(s.state==='xong'){viec();noi('Phim đã xong');dsphim()}else viec('Phim chưa dựng được',s.error);return}
+ const p=s.since?Math.max(0,Math.round((Date.now()-Date.parse(s.since))/60000)):0;viec(s.state==='cho'?'Đang chờ máy dựng':`Đang dựng phim, đã ${p} phút`,'Bạn có thể tắt trang hoặc tắt máy, lát mở lại vẫn thấy.')}catch(e){viec('Đang dựng phim','Mạng chập chờn, sẽ thử lại.')}ht=setTimeout(()=>theo(id),9000)}
+$('go').onclick=async()=>{$('go').disabled=true;try{const d=await api('/api/ct/tao',{script:$('kb').value,gon:gon(),giong_ke:$('giong').value,nhac:$('nhac').value});nho('ctjob',d.id);theo(d.id)}catch(e){noi(e.message);xem()}}
+async function dsphim(){try{if(!window.dsUrl)await new Promise(r=>addEventListener('DOMContentLoaded',r,{once:true}));const{items,an}=await api(window.dsUrl('/api/ct/ds')),D=$('ds');window.nutCu(D,an,dsphim);D.replaceChildren();if(!items.length)D.append(el('p','','Chưa có phim nào trong 2 ngày gần đây.'))
+ for(const i of items){const r=el('div','phim'),g='/ct/v/'+i.id,b=el('button','bia'),m=new Image();b.setAttribute('aria-label','Xem '+i.title);m.loading='lazy';m.alt='';m.src=g+'/bia';b.append(m);b.onclick=()=>xemTo(g)
+ const t=el('div'),s=Math.round(i.seconds||0);t.append(el('h3','',i.title),el('small','',`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} · ${new Date(i.at).toLocaleDateString('vi-VN')}`));const h=el('div','hang'),x=el('button','','Xem phim'),l=el('a','nut chinh','Lưu vào máy');x.onclick=()=>xemTo(g);l.href=g+'/tai';h.append(l,x);t.append(h)
+ const bao=c=>t.append(el('p','bao',c));if(i.cau_mat_tieng.length)bao('Câu bị mất tiếng, cần dựng lại: '+i.cau_mat_tieng.join(' / '));if(i.tranh_can_xem.length)bao('Nên xem lại tranh cảnh '+i.tranh_can_xem.join(', ')+': có thể vẽ thừa hoặc thiếu nhân vật.');if(i.chua_kiem_giong)bao('Máy chưa kiểm tra được giọng đọc, hãy nghe lại trước khi đăng.');if(i.doc_chua_ro.length)t.append(el('p','','Nên nghe lại: '+i.doc_chua_ro.join(' / ')))
+ const d=el('details'),k=el('div','hang'),N=(n,f)=>{const q=el('button','',n);q.onclick=f;k.append(q)};d.append(el('summary','','Thêm'));N('Lưu ảnh bìa',()=>luuVeMay(g+'/bia'));N('Mở kịch bản',()=>{if(!$('kb').value.trim()||confirm('Thay truyện đang có?')){$('kb').value=i.script;xem();$('kb').scrollIntoView({block:'center'})}});N('Xóa phim',async()=>{if(confirm('Xóa phim '+i.title+'? Không lấy lại được.'))try{await api('/api/ct/xoa',{id:i.id});dsphim()}catch(e){noi(e.message)}});d.append(k);t.append(d);r.append(b,t);D.append(r)}}catch(e){$('ds').textContent=e.message}}
+let s={};try{s=JSON.parse(nho('ctweb')||'{}')}catch{}if(s.kb)$('kb').value=s.kb;if(s.giong)$('giong').value=s.giong;if(s.nhac!=null)$('nhac').value=s.nhac;if(s.gon===false)document.querySelector('[name=gon][value="0"]').checked=true;xem();dsphim();const j=nho('ctjob');if(j)theo(j)
+})()
+</script></body></html>

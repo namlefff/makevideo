@@ -6,6 +6,7 @@ import PH_PAGE from './phim_hay.html';
 import KT_PAGE from './kich_tinh.html';
 import DT_PAGE from './doi_that.html';
 import AM_PAGE from './anime.html';
+import CT_PAGE from './co_tich.html';
 import SUA_CANH from './sua_canh.html';     // bảng sửa từng cảnh
 import CHUNG from './chung.html';           // thanh chuyển phần mềm, lưu vào Ảnh, xem phim trong trang: dùng chung cho mọi trang
 
@@ -15,6 +16,7 @@ const PH_WF = 'phim-hay.yml';         // phim hoạt hình 2D, máy dựng ở k
 const AM_WF = 'anime.yml';            // phim anime vẽ bằng code, máy dựng ở anime/
 const DT_WF = 'doi-that.yml';         // phim "Đời thật" (du học, xã hội), máy dựng ở phim_bo/
 const KT_WF = 'kich-tinh.yml';        // phim kịch tính (tổng tài, thần y, xuyên không), máy dựng ở tong_tai/
+const CT_WF = 'co-tich.yml';          // phim tranh cổ tích (SenseNova vẽ), máy dựng ở co_tich/
 const enc = new TextEncoder();
 
 async function sha256(s) {
@@ -310,6 +312,9 @@ export default {
     if (p === '/anime' || p === '/anime/') {
       return trang(AM_PAGE);
     }
+    if (p === '/co-tich' || p === '/co-tich/') {
+      return trang(CT_PAGE);
+    }
     if (p === '/doi-that' || p === '/doi-that/') {
       return trang(DT_PAGE);
     }
@@ -527,6 +532,36 @@ export default {
         if (rel) {
           await gh(env, `/releases/${rel.id}`, { method: 'DELETE' });
           await gh(env, `/git/refs/tags/dt-${id}`, { method: 'DELETE' });
+        }
+        return json({ ok: true });
+      }
+      // ---------- PHIM CỔ TÍCH ----------
+      if (p === '/ct/mau.txt') {
+        const r = await rawFile(env, 'co_tich/MAU.txt');
+        if (!r.ok) return new Response('Không có', { status: 404 });
+        return new Response(r.body, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'private, max-age=60' } });
+      }
+      if (p === '/api/ct/tao' && req.method === 'POST') {
+        const d = await req.json(), script = String(d.script || '');
+        if (script.trim().length < 40) return err('Truyện quá ngắn.');
+        if (script.length > 9000) return err('Truyện quá dài (tối đa 9000 ký tự). Hãy chia thành nhiều phần.');
+        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const job = JSON.stringify({ id, script, gon: d.gon !== false, giong_ke: String(d.giong_ke || '').slice(0, 30), nhac: String(d.nhac || '').replace(/[^a-z0-9_]/g, '').slice(0, 50), nhac_vol: 50 });
+        const r = await gh(env, `/actions/workflows/${CT_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
+        if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
+        return json({ ok: true, id });
+      }
+      let ct = p.match(/^\/api\/ct\/trangthai\/([a-z0-9]+)$/);
+      if (ct) return json(await status(env, ct[1], 'ct', CT_WF));
+      ct = p.match(/^\/ct\/v\/([a-z0-9]+)(?:\/(tai|bia))?$/);
+      if (ct) return videoProxy(req, env, ct[1], ct[2] === 'tai' ? '1' : ct[2] || '', 'ct');
+      if (p === '/api/ct/ds') return json(await dsPhim(env, new URL(req.url), 'ct-', i => ({ tranh_can_xem: i.tranh_can_xem || [], doc_chua_ro: i.doc_chua_ro || [], cau_mat_tieng: i.cau_mat_tieng || [], chua_kiem_giong: !!i.chua_kiem_giong })));
+      if (p === '/api/ct/xoa' && req.method === 'POST') {
+        const id = String((await req.json()).id || '').replace(/[^a-z0-9]/g, '');
+        const rel = id && await ghJson(env, `/releases/tags/ct-${id}`);
+        if (rel) {
+          await gh(env, `/releases/${rel.id}`, { method: 'DELETE' });
+          await gh(env, `/git/refs/tags/ct-${id}`, { method: 'DELETE' });
         }
         return json({ ok: true });
       }

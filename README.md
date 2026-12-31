@@ -14,6 +14,7 @@ Trang này dành cho người muốn **tự dựng một bản cho mình**, ho�
 |---|---|---|
 | **Anime** | Phim vẽ kiểu anime: một người kể, nhiều vai nói chuyện, truyện cổ tích. Cảnh và nhân vật vẽ hoàn toàn bằng code | `anime/` |
 | **Kịch tính** | Phim ngắn nhiều tập kiểu tổng tài, trọng sinh | `tong_tai/` |
+| **Cổ tích** | Tranh kể chuyện cho bé: AI vẽ từng cảnh, mỗi nhân vật một giọng, cuối phim mời tải ứng dụng | `co_tich/` |
 | **Kể chuyện** | Phim người que, phim nền tranh | `ke_chuyen/` |
 | **Vẽ tay** | Bàn tay vẽ từng nét lên bảng, hợp video kiến thức | `engine/` |
 | **Phim hay** | Phim hoạt hình 2D nền tranh | kho riêng [Phim-hay](https://github.com/kenhgt247/Phim-hay) |
@@ -82,6 +83,7 @@ Trong kho của bạn: **Settings** → **Secrets and variables** → **Actions*
 | `CF_API_TOKEN` | Chìa khóa Cloudflare | Có |
 | `CLOUDFLARE_ID` | Mã tài khoản Cloudflare (Account ID) | Có |
 | `APP_PASSWORD` | Mật khẩu vào trang web, bạn tự đặt, nên dài và khó đoán | Có |
+| `SENSENOVA_API_KEY` | Khóa [SenseNova](https://platform.sensenova.ai/docs) để vẽ tranh Cổ tích. Nhiều khóa thì nối bằng dấu `\|` | Chỉ cần cho Cổ tích |
 | `CLAUDE_KEY` | Khóa Claude API, cho nút "Claude viết kịch bản" ở trang Vẽ tay. Tính tiền theo lượt | Không |
 | `SUPADATA_KEY` | Khóa [Supadata](https://supadata.ai), để lấy lời từ link video | Không |
 
@@ -153,6 +155,7 @@ Các máy dựng khác nhận một tệp `job.json` có dạng `{"id": "thu", "
 
 ```bash
 python tong_tai/lam_phim.py job.json ra_thu       # Kịch tính
+python co_tich/lam_phim.py job.json ra_thu        # Cổ tích (cần biến môi trường SENSENOVA_API_KEY)
 python ke_chuyen/dung_phim.py job.json ra_thu     # Kể chuyện
 python engine/lam_video.py job.json ra_thu        # Vẽ tay
 ```
