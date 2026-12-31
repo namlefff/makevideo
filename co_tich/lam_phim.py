@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Dựng video tranh cổ tích.  python co_tich/lam_phim.py job.json out
-job.json = {"script": "...", "gon": true, "giong_ke": "Ngọc Huyền", "nhac": "nhe_nhang", "nhac_vol": 50}
+job.json = {"script": "...", "gon": true, "giong_ke": "Mẹ Kể", "nhac": "nhe_nhang", "nhac_vol": 50}
 FAKE_TTS=1: tiếng giả. TRANH=thư_mục: dùng tranh có sẵn t00.png, t01.png… và kb.json, không gọi SenseNova."""
 import json, math, os, random, re, subprocess, sys, tempfile, time, unicodedata
 from concurrent.futures import ProcessPoolExecutor
@@ -13,7 +13,8 @@ APP, WEB, KHAU = ('Truyện Cổ Tích', 'Audio'), 'nhacotich.com', 'Mỗi nhân
 LOI_KET = 'Bố mẹ tải ứng dụng Truyện Cổ Tích Audio, để bé nghe thêm nhiều truyện nhé.'
 KEM, VANG, NHAT = (240, 232, 214), (244, 203, 139), (163, 186, 178)
 MAU_VAI = [(240, 134, 100), (143, 208, 168), (182, 160, 226), (130, 190, 230), (240, 160, 180), (214, 200, 120)]
-GIONG = {'nam': ['Minh Đức', 'Phạm Tuyên'], 'nu': ['Đoan Trang', 'Ngọc Linh'], 'be_trai': ['Hải Đăng', 'Mai Anh'], 'be_gai': ['Mai Anh', 'Quỳnh Anh'], 'ong': ['Thiền Tâm Đức', 'Thanh Bình'], 'ba': ['Trúc Ly', 'Ngọc Linh'], 'du': ['Quốc Tuấn', 'Phạm Tuyên']}
+GIONG = {'nam': ['Chàng trai', 'Bố Kể'], 'nu': ['Cô gái', 'Cô Kể'], 'be_trai': ['Chàng trai', 'Cô gái'], 'be_gai': ['Cô gái', 'Cô Kể'], 'ong': ['Ông Bụt', 'Bố Kể'], 'ba': ['Bà Kể', 'Cô Kể'], 'gian': ['Kẻ gian', 'Chằn tinh'], 'di_ghe': ['Dì ghẻ', 'Cô Kể'], 'du': ['Chằn tinh', 'Kẻ gian']}
+NGUOI_KE = {'Mẹ Kể': 'Mẹ kể', 'Bố Kể': 'Bố kể', 'Cô Kể': 'Cô kể', 'Bà Kể': 'Bà kể'}
 GIONG_NAM = {'Minh Đức', 'Thiện Minh', 'Phạm Tuyên', 'Hải Đăng', 'Quốc Tuấn', 'Xuân Vĩnh', 'Thanh Bình', 'Thiền Tâm Đức'}
 def log(*a): print(*a, flush=True)
 def F(n, w=600): f = ImageFont.truetype(os.path.join(GOC, 'engine/assets/fonts/Montserrat.ttf'), n); f.set_variation_by_axes([w]); return f
@@ -30,9 +31,10 @@ def chon_giong(kb, ke):
         ra[v] = kb.get('vai', {}).get(k) or next((g for g in L if g not in dung), L[0]); dung.add(ra[v])
     return ra
 def lam_tieng(kb, giong, tam, nhac, vol):
-    from dung_phim import doc_giong
+    from yupvox import doc_loi, GIONG as YV
+    dung = {k.lower(): k for k in YV}; giong = {k: dung.get(v.lower(), v) for k, v in giong.items()}
     L = [dict(c=i, vai=y['vai'], loi=y['loi'], giong=giong[y['vai']]) for i, c in enumerate(kb['canh']) for y in c['cau']] + [dict(c=len(kb['canh']), vai='KỂ', loi=LOI_KET, giong=giong['KỂ'])]
-    ds, kt = doc_giong(L, tam); out = [np.zeros(int(.9 * SR), np.float32)]; p = len(out[0]); truoc = 0
+    ds, kt, hong = doc_loi(L, tam, log); out = [np.zeros(int(.9 * SR), np.float32)]; p = len(out[0]); truoc = 0
     for i, (l, a) in enumerate(zip(L, ds)):
         if i: n = int((.75 if l['c'] != truoc else .3) * SR); out.append(np.zeros(n, np.float32)); p += n
         l['a'] = p / SR; p += len(a); l['b'] = p / SR; out.append(a.astype(np.float32)); truoc = l['c']
@@ -42,7 +44,7 @@ def lam_tieng(kb, giong, tam, nhac, vol):
         lo = ['-stream_loop', '-1', '-i', nh, '-filter_complex', f'[1:a]volume={-19 + 20 * math.log10(vol / 50):.1f}dB,afade=t=in:d=1.5,afade=t=out:st={dai - 2.5:.2f}:d=2.5,aformat=sample_rates=44100:channel_layouts=stereo[m];[0:a]pan=stereo|c0=c0|c1=c0[v];[v][m]amix=inputs=2:duration=first:normalize=0,{can}']
     else: lo = ['-af', can, '-ac', '2']
     subprocess.run([FF, '-v', 'error', '-y', '-i', f, *lo, '-t', f'{dai:.3f}', '-c:a', 'aac', '-b:a', '192k', m4a], check=True)
-    return L, dai, m4a, kt
+    return L, dai, m4a, kt, hong
 
 # ---------------- vẽ khung hình ----------------
 IW, IH, IY = 1080, 1215, 236; rd = random.Random(7)
@@ -83,7 +85,7 @@ def dau(ten, nhan):
 def chan():
     o = Image.new('RGBA', (W, 90)); o.alpha_composite(icon(64, 16), (80, 10)); d = ImageDraw.Draw(o); d.text((164, 42), 'Cổ Tích Audio', font=F(32, 700), fill=KEM, anchor='lm'); d.text((W - 80, 42), WEB, font=F(34, 700), fill=VANG, anchor='rm'); return o
 def phu_de(l, mau):
-    o = Image.new('RGBA', (W, 280)); d = ImageDraw.Draw(o); c = mau[l['vai']]; d.ellipse([80, 14, 98, 32], fill=c); d.text((120, 23), ('Bố kể' if l['giong'] in GIONG_NAM else 'Mẹ kể') if l['vai'] == 'KỂ' else l['vai'], font=F(32, 700), fill=c, anchor='lm')
+    o = Image.new('RGBA', (W, 280)); d = ImageDraw.Draw(o); c = mau[l['vai']]; d.ellipse([80, 14, 98, 32], fill=c); d.text((120, 23), (NGUOI_KE.get(l['giong']) or ('Bố kể' if l['giong'] in GIONG_NAM else 'Mẹ kể')) if l['vai'] == 'KỂ' else l['vai'], font=F(32, 700), fill=c, anchor='lm')
     n = 47
     while n > 30 and len(dong(l['loi'], F(n, 650), W - 210)) > (3 if n > 38 else 4): n -= 2
     for i, s in enumerate(dong(l['loi'], F(n, 650), W - 210)): d.text((120, 50 + i * int(n * 1.34)), s, font=F(n, 650), fill=KEM)
@@ -161,14 +163,14 @@ def main(job, out):
             import hoa_si
             kb = hoa_si.soan(job['script'], bool(job.get('gon', True))); json.dump(kb, open(os.path.join(tam, 'kb.json'), 'w', encoding='utf-8'), ensure_ascii=False); log('Truyện:', kb['ten'], '|', len(kb['canh']), 'cảnh |', ', '.join(str(x.get('ten')) for x in kb['nhan_vat'] if isinstance(x, dict)))
             tranh, bao = hoa_si.ve_het(kb, tam); log(f'Tranh xong sau {time.time() - t0:.0f}s')
-        L, dai, m4a, kt = lam_tieng(kb, chon_giong(kb, job.get('giong_ke') or 'Ngọc Huyền'), tam, str(job.get('nhac', 'nhe_nhang')), float(job.get('nhac_vol', 50))); log(f'Tiếng xong sau {time.time() - t0:.0f}s, phim {dai:.1f}s')
+        L, dai, m4a, kt, hong = lam_tieng(kb, chon_giong(kb, job.get('giong_ke') or 'Mẹ Kể'), tam, str(job.get('nhac', 'nhe_nhang')), float(job.get('nhac_vol', 50))); log(f'Tiếng xong sau {time.time() - t0:.0f}s, phim {dai:.1f}s')
         d = dict(ten=kb['ten'], nhan=kb['nhan'], L=L, dai=dai, tranh=tranh); n = int(dai * FPS); m = max(1, math.ceil(n / 75)); B = [n * i // m for i in range(m + 1)]
         with ProcessPoolExecutor(os.cpu_count() or 2) as x: fs = list(x.map(khuc, [(d, tam, i, B[i], B[i + 1]) for i in range(m)]))
         ds = os.path.join(tam, 'ds.txt'); open(ds, 'w', encoding='utf-8').write(''.join(f"file '{f.replace(os.sep, '/')}'\n" for f in fs)); tep = ten_tep(kb['ten']) + '.mp4'
         subprocess.run([FF, '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', ds, '-i', m4a, '-c', 'copy', '-movflags', '+faststart', '-shortest', os.path.join(out, tep)], check=True)
         May(d).khung(min(2.2, L[0]['b'])).convert('RGB').save(os.path.join(out, 'bia_doc.jpg'), quality=90)
-        kb_chu = f'TÊN: {kb["ten"]}\nNHÃN: {kb["nhan"]}\n' + ''.join(f'\nCẢNH: {c.get("ta") or c.get("tranh", "")}\n' + ''.join(f'{y["vai"]}: {y["loi"]}\n' for y in c['cau']) for c in kb['canh'])
-        info.update(ok=True, title=kb['ten'], seconds=round(dai, 1), file=tep, script=kb_chu, tranh_can_xem=bao, doc_chua_ro=[k['cau'] for k in kt if k['diem'] < .85 and not k['mat_tieng']], cau_mat_tieng=[k['cau'] for k in kt if k['mat_tieng']], chua_kiem_giong=any(k['chua_kiem'] for k in kt), phut_dung=round((time.time() - t0) / 60, 1))
+        vai = {l['vai']: l['giong'] for l in L if l['vai'] != 'KỂ'}; kb_chu = f'TÊN: {kb["ten"]}\nNHÃN: {kb["nhan"]}\n' + ('VAI: ' + '; '.join(f'{a} = {b}' for a, b in vai.items()) + '\n' if vai else '') + ''.join(f'\nCẢNH: {c.get("ta") or c.get("tranh", "")}\n' + ''.join(f'{y["vai"]}: {y["loi"]}\n' for y in c['cau']) for c in kb['canh'])
+        info.update(ok=True, title=kb['ten'], seconds=round(dai, 1), file=tep, script=kb_chu, tranh_can_xem=bao, giong_du_phong=hong, doc_chua_ro=[k['cau'] for k in kt if k['diem'] < .85 and not k['mat_tieng']], cau_mat_tieng=[k['cau'] for k in kt if k['mat_tieng']], chua_kiem_giong=any(k['chua_kiem'] for k in kt), phut_dung=round((time.time() - t0) / 60, 1))
     except Exception as e: import traceback; traceback.print_exc(); info['error'] = str(e)[:300] or type(e).__name__
     json.dump(info, open(os.path.join(out, 'info.json'), 'w', encoding='utf-8'), ensure_ascii=False); log('Xong' if info['ok'] else 'LỖI', f'{time.time() - t0:.0f}s'); return 0 if info['ok'] else 1
 if __name__ == '__main__': sys.exit(main(json.load(open(sys.argv[1], encoding='utf-8')), sys.argv[2] if len(sys.argv) > 2 else 'out'))

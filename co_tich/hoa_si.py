@@ -62,7 +62,7 @@ def doc_kb(s):
         elif kb['canh']: kb['canh'][-1]['cau'].append(dict(vai='KỂ' if K in ('', 'KỂ', 'NGƯỜI KỂ', 'MẸ KỂ') else k, loi=v))
     kb['canh'] = [c for c in kb['canh'] if c['cau']]
     return kb if kb['canh'] else None
-_LOAI = 'nam|nu|be_trai|be_gai|ong|ba|du (kẻ ác, thú dữ)'
+_LOAI = 'nam|nu|be_trai|be_gai|ong (ông lão, ông Bụt)|ba (bà lão)|gian (kẻ gian xảo, lừa lọc)|di_ghe (dì ghẻ, mụ độc ác)|du (yêu quái, chằn tinh, thú dữ như hổ, sói)'
 _TRANH = f'''- "nhan_vat": mọi nhân vật xuất hiện trong tranh, [{{"ten": tên trong truyện, "loai": một trong {_LOAI}, "ta": tả ngoại hình bằng TIẾNG ANH, 12-25 từ: loài/tuổi, màu, trang phục cố định, nét riêng để phân biệt}}].
 - Mỗi cảnh có "tranh": tả MỘT khoảnh khắc bằng TIẾNG ANH, 25-50 từ, nói rõ nơi chốn, ai làm gì, đứng ở đâu; và "so": số lượng chính xác bằng TIẾNG ANH, ví dụ "exactly one wolf and two pigs". Tối đa 4 nhân vật mỗi tranh. Không có gì đáng sợ, không máu me.'''
 def chia_canh(s, gon):

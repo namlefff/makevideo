@@ -65,6 +65,8 @@ jobs:
           JOB: ${{ inputs.job }}
           SO_LUOT: "2"
           SENSENOVA_API_KEY: ${{ secrets.SENSENOVA_API_KEY }}
+          YUPVOX_API_KEY: ${{ secrets.YUPVOX_API_KEY }}
+          YUPVOX_API_URL: ${{ secrets.YUPVOX_API_URL }}
         run: |
           # GitHub chỉ che cả chuỗi KHOA_1|KHOA_2, nên che thêm từng khoá
           (IFS='|'; for k in $SENSENOVA_API_KEY; do [ -n "$k" ] && echo "::add-mask::$k"; done)

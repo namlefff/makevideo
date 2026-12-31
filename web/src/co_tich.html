@@ -27,12 +27,12 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--vang);font-weight:600
 <label for=kb style="margin-top:0">Truyện hoặc kịch bản</label><textarea id=kb placeholder="Dán truyện vào đây"></textarea><p id=dem aria-live=polite></p>
 <div class=hang><button id=mau type=button>Xem kịch bản mẫu</button></div>
 <fieldset class=chon id=kieu><legend>Lời kể</legend><label><input type=radio name=gon value=1 checked><b>Kể gọn khoảng 1 phút</b>Máy kể lại ngắn, đủ ý</label><label><input type=radio name=gon value=0><b>Giữ nguyên truyện</b>Đọc hết từng câu, phim dài hơn</label></fieldset>
-<div class=doi><div><label for=giong>Giọng người kể</label><select id=giong><option>Ngọc Huyền<option>Đoan Trang<option>Trúc Ly<option>Mai Anh<option>Quỳnh Anh<option>Ngọc Linh<option>Minh Đức<option>Thiện Minh</select></div>
+<div class=doi><div><label for=giong>Giọng người kể</label><select id=giong><optgroup label="YupVox"><option>Mẹ Kể<option>Bố Kể<option>Cô Kể<option>Bà Kể</optgroup><optgroup label="VieNeu, miễn phí"><option>Ngọc Huyền<option>Đoan Trang<option>Minh Đức<option>Thiện Minh</optgroup></select></div>
 <div><label for=nhac>Nhạc nền</label><select id=nhac><option value=nhe_nhang>Nhẹ nhàng<option value=tram_lang>Trầm lắng<option value=tuoi_sang>Tươi sáng<option value="">Không có nhạc</select></div></div>
 <button class=chinh id=go type=button disabled>Dựng phim</button>
-<details id=huong><summary>Tự chia cảnh và chọn giọng</summary><p style="margin-top:8px">Có dòng CẢNH thì máy giữ nguyên từng câu bạn viết. Dòng VAI không bắt buộc, dùng khi muốn tự chọn giọng cho nhân vật.</p><pre>TÊN: Rùa và Thỏ
+<details id=huong><summary>Tự chia cảnh và chọn giọng</summary><p style="margin-top:8px">Có dòng CẢNH thì máy giữ nguyên từng câu bạn viết. Dòng VAI không bắt buộc, dùng khi muốn tự chọn giọng cho nhân vật: Chàng trai, Cô gái, Kẻ gian, Dì ghẻ, Ông Bụt, Chằn tinh, Mẹ Kể, Bố Kể, Cô Kể, Bà Kể.</p><pre>TÊN: Rùa và Thỏ
 NHÃN: Ngụ ngôn
-VAI: Thỏ = Hải Đăng; Rùa = Minh Đức
+VAI: Thỏ = Chàng trai; Rùa = Ông Bụt
 
 CẢNH: Thỏ và rùa đứng ở vạch xuất phát
 KỂ: Một hôm, rùa rủ thỏ chạy thi.
@@ -51,7 +51,7 @@ const gon=()=>document.querySelector('[name=gon]:checked').value==='1',TOI=9000
 function xem(){const s=$('kb').value.trim(),canh=(s.match(/^\s*CẢNH\s*:/gmi)||[]).length,tu=canh?s.split('\n').filter(d=>!/^\s*(TÊN|NHÃN|VAI|CẢNH)\s*:/i.test(d)).join(' ').split(/\s+/).filter(Boolean).length:s.split(/\s+/).filter(Boolean).length
  $('kieu').hidden=!!canh;$('kieu').style.display=canh?'none':'';const p=canh||!gon()?tu/170+.1:1.1,dai=s.length>TOI
  $('dem').className=dai?'bao':'';$('dem').textContent=!s?'':dai?`Truyện dài ${s.length} ký tự, tối đa ${TOI}. Hãy chia thành nhiều phần.`:(canh?`${canh} cảnh, `:'')+`phim dài khoảng ${p<1?Math.round(p*60)+' giây':p.toFixed(1).replace('.',',')+' phút'}`
- $('go').disabled=dang||s.length<40||dai;nho('ctweb',JSON.stringify({kb:$('kb').value,gon:gon(),giong:$('giong').value,nhac:$('nhac').value}))}
+ $('go').disabled=dang||s.length<40||dai;nho('ctweb',JSON.stringify({kb:$('kb').value,gon:gon(),giong2:$('giong').value,nhac:$('nhac').value}))}
 for(const i of['kb','giong','nhac'])$(i).oninput=xem;$('kieu').onchange=xem
 $('mau').onclick=async()=>{if($('kb').value.trim()&&!confirm('Thay truyện đang có bằng kịch bản mẫu?'))return;try{const r=await fetch('/ct/mau.txt');if(!r.ok)throw 0;$('kb').value=await r.text();xem()}catch{noi('Chưa tải được kịch bản mẫu.')}}
 function viec(t,s){$('viec').hidden=!t;$('viect').textContent=t||'';$('viecs').textContent=s||''}
@@ -62,8 +62,8 @@ $('go').onclick=async()=>{$('go').disabled=true;try{const d=await api('/api/ct/t
 async function dsphim(){try{if(!window.dsUrl)await new Promise(r=>addEventListener('DOMContentLoaded',r,{once:true}));const{items,an}=await api(window.dsUrl('/api/ct/ds')),D=$('ds');window.nutCu(D,an,dsphim);D.replaceChildren();if(!items.length)D.append(el('p','','Chưa có phim nào trong 2 ngày gần đây.'))
  for(const i of items){const r=el('div','phim'),g='/ct/v/'+i.id,b=el('button','bia'),m=new Image();b.setAttribute('aria-label','Xem '+i.title);m.loading='lazy';m.alt='';m.src=g+'/bia';b.append(m);b.onclick=()=>xemTo(g)
  const t=el('div'),s=Math.round(i.seconds||0);t.append(el('h3','',i.title),el('small','',`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} · ${new Date(i.at).toLocaleDateString('vi-VN')}`));const h=el('div','hang'),x=el('button','','Xem phim'),l=el('a','nut chinh','Lưu vào máy');x.onclick=()=>xemTo(g);l.href=g+'/tai';h.append(l,x);t.append(h)
- const bao=c=>t.append(el('p','bao',c));if(i.cau_mat_tieng.length)bao('Câu bị mất tiếng, cần dựng lại: '+i.cau_mat_tieng.join(' / '));if(i.tranh_can_xem.length)bao('Nên xem lại tranh cảnh '+i.tranh_can_xem.join(', ')+': có thể vẽ thừa hoặc thiếu nhân vật.');if(i.chua_kiem_giong)bao('Máy chưa kiểm tra được giọng đọc, hãy nghe lại trước khi đăng.');if(i.doc_chua_ro.length)t.append(el('p','','Nên nghe lại: '+i.doc_chua_ro.join(' / ')))
+ const bao=c=>t.append(el('p','bao',c));if(i.cau_mat_tieng.length)bao('Câu bị mất tiếng, cần dựng lại: '+i.cau_mat_tieng.join(' / '));if(i.tranh_can_xem.length)bao('Nên xem lại tranh cảnh '+i.tranh_can_xem.join(', ')+': có thể vẽ thừa hoặc thiếu nhân vật.');if(i.giong_du_phong)bao('YupVox không đọc được nên phim này dùng giọng VieNeu.');if(i.chua_kiem_giong)bao('Máy chưa kiểm tra được giọng đọc, hãy nghe lại trước khi đăng.');if(i.doc_chua_ro.length)t.append(el('p','','Nên nghe lại: '+i.doc_chua_ro.join(' / ')))
  const d=el('details'),k=el('div','hang'),N=(n,f)=>{const q=el('button','',n);q.onclick=f;k.append(q)};d.append(el('summary','','Thêm'));N('Lưu ảnh bìa',()=>luuVeMay(g+'/bia'));N('Mở kịch bản',()=>{if(!$('kb').value.trim()||confirm('Thay truyện đang có?')){$('kb').value=i.script;xem();$('kb').scrollIntoView({block:'center'})}});N('Xóa phim',async()=>{if(confirm('Xóa phim '+i.title+'? Không lấy lại được.'))try{await api('/api/ct/xoa',{id:i.id});dsphim()}catch(e){noi(e.message)}});d.append(k);t.append(d);r.append(b,t);D.append(r)}}catch(e){$('ds').textContent=e.message}}
-let s={};try{s=JSON.parse(nho('ctweb')||'{}')}catch{}if(s.kb)$('kb').value=s.kb;if(s.giong)$('giong').value=s.giong;if(s.nhac!=null)$('nhac').value=s.nhac;if(s.gon===false)document.querySelector('[name=gon][value="0"]').checked=true;xem();dsphim();const j=nho('ctjob');if(j)theo(j)
+let s={};try{s=JSON.parse(nho('ctweb')||'{}')}catch{}if(s.kb)$('kb').value=s.kb;if(s.giong2)$('giong').value=s.giong2;if(s.nhac!=null)$('nhac').value=s.nhac;if(s.gon===false)document.querySelector('[name=gon][value="0"]').checked=true;xem();dsphim();const j=nho('ctjob');if(j)theo(j)
 })()
 </script></body></html>

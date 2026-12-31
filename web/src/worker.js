@@ -555,7 +555,7 @@ export default {
       if (ct) return json(await status(env, ct[1], 'ct', CT_WF));
       ct = p.match(/^\/ct\/v\/([a-z0-9]+)(?:\/(tai|bia))?$/);
       if (ct) return videoProxy(req, env, ct[1], ct[2] === 'tai' ? '1' : ct[2] || '', 'ct');
-      if (p === '/api/ct/ds') return json(await dsPhim(env, new URL(req.url), 'ct-', i => ({ tranh_can_xem: i.tranh_can_xem || [], doc_chua_ro: i.doc_chua_ro || [], cau_mat_tieng: i.cau_mat_tieng || [], chua_kiem_giong: !!i.chua_kiem_giong })));
+      if (p === '/api/ct/ds') return json(await dsPhim(env, new URL(req.url), 'ct-', i => ({ tranh_can_xem: i.tranh_can_xem || [], giong_du_phong: !!i.giong_du_phong, doc_chua_ro: i.doc_chua_ro || [], cau_mat_tieng: i.cau_mat_tieng || [], chua_kiem_giong: !!i.chua_kiem_giong })));
       if (p === '/api/ct/xoa' && req.method === 'POST') {
         const id = String((await req.json()).id || '').replace(/[^a-z0-9]/g, '');
         const rel = id && await ghJson(env, `/releases/tags/ct-${id}`);

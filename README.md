@@ -84,6 +84,7 @@ Trong kho của bạn: **Settings** → **Secrets and variables** → **Actions*
 | `CLOUDFLARE_ID` | Mã tài khoản Cloudflare (Account ID) | Có |
 | `APP_PASSWORD` | Mật khẩu vào trang web, bạn tự đặt, nên dài và khó đoán | Có |
 | `SENSENOVA_API_KEY` | Khóa [SenseNova](https://platform.sensenova.ai/docs) để vẽ tranh Cổ tích. Nhiều khóa thì nối bằng dấu `\|` | Chỉ cần cho Cổ tích |
+| `YUPVOX_API_KEY` | Khóa [YupVox](https://yupvox.com/api-docs) để đọc giọng Cổ tích, 1 credit mỗi ký tự. Thiếu hoặc hỏng thì máy dùng VieNeu. Danh sách mã giọng ở `co_tich/yupvox.py` | Không |
 | `CLAUDE_KEY` | Khóa Claude API, cho nút "Claude viết kịch bản" ở trang Vẽ tay. Tính tiền theo lượt | Không |
 | `SUPADATA_KEY` | Khóa [Supadata](https://supadata.ai), để lấy lời từ link video | Không |
 
