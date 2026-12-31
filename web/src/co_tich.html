@@ -11,7 +11,7 @@ label{display:block;font-weight:700;margin:16px 0 6px}textarea,input,select{widt
 .chon label{margin:0;font-weight:500;border:1.5px solid var(--vien);border-radius:12px;padding:12px;cursor:pointer;color:var(--nhat)}.chon label b{display:block;color:var(--kem)}.chon input{position:absolute;opacity:0;width:1px;height:1px;padding:0}.chon label:has(:checked){border-color:var(--vang);background:#22494a}.chon label:has(:focus-visible){outline:3px solid var(--vang)}
 button,.nut{font:inherit;font-weight:700;line-height:1.2;min-height:48px;padding:12px 18px;border-radius:12px;border:1.5px solid var(--vien);background:none;color:var(--kem);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .chinh{background:var(--vang);border-color:var(--vang);color:#26221a}button:disabled{opacity:.5;cursor:default}#go{width:100%;margin-top:18px;font-size:18px;min-height:56px}
-.hang{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#dem{font-size:15px;margin:8px 0 0}.bao{color:var(--do);font-weight:600}
+.lay{display:grid;grid-template-columns:1fr auto;gap:8px}#lkE{font-size:15px;margin:8px 0 0}#lkE:empty{display:none}.hang{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#dem{font-size:15px;margin:8px 0 0}.bao{color:var(--do);font-weight:600}
 #viec{border:1.5px solid var(--vang)}#viec p{margin:4px 0 0}
 .phim{display:grid;grid-template-columns:112px 1fr;gap:16px;padding:16px 0;border-top:1px solid var(--vien)}.phim:first-child{border:0}.phim h3{margin:0;font:700 19px/1.3 Georgia,'Noto Serif',serif}.phim small{color:var(--nhat);font-size:14px}.phim p{font-size:15px;margin:8px 0 0}
 .bia{padding:0;border:0;overflow:hidden;aspect-ratio:9/16;width:112px;background:#0c2324}.bia img{width:100%;height:100%;object-fit:cover;display:block}
@@ -22,9 +22,10 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--vang);font-weight:600
 </style></head><body>
 <div id=login hidden><form id=lf><h2>Phim Cổ Tích</h2><p>Nhập mật khẩu, giống các trang khác.</p><input id=pw type=password autocomplete=current-password aria-label="Mật khẩu"><button class=chinh>Vào</button><p class=bao id=pwE></p></form></div>
 <main>
-<h1>Phim cổ tích</h1><p>Dán một truyện, máy vẽ tranh từng cảnh, đọc mỗi nhân vật một giọng rồi ghép thành video dọc.</p>
+<h1>Phim cổ tích</h1><p>Dán link hoặc chữ của một truyện, máy vẽ tranh từng cảnh, đọc mỗi nhân vật một giọng rồi ghép thành video dọc.</p>
 <section>
-<label for=kb style="margin-top:0">Truyện hoặc kịch bản</label><textarea id=kb placeholder="Dán truyện vào đây"></textarea><p id=dem aria-live=polite></p>
+<form id=lk><label for=link style="margin-top:0">Link truyện trên nhacotich.com</label><div class=lay><input id=link type=text inputmode=url autocomplete=off autocapitalize=off spellcheck=false placeholder="https://nhacotich.com/truyen/..."><button id=lay>Lấy truyện</button></div><p id=lkE aria-live=polite></p></form>
+<label for=kb>Truyện hoặc kịch bản</label><textarea id=kb placeholder="Truyện lấy từ link sẽ hiện ở đây. Bạn cũng có thể tự dán chữ vào."></textarea><p id=dem aria-live=polite></p>
 <div class=hang><button id=mau type=button>Xem kịch bản mẫu</button></div>
 <fieldset class=chon id=kieu><legend>Lời kể</legend><label><input type=radio name=gon value=1 checked><b>Kể gọn khoảng 1 phút</b>Máy kể lại ngắn, đủ ý</label><label><input type=radio name=gon value=0><b>Giữ nguyên truyện</b>Đọc hết từng câu, phim dài hơn</label></fieldset>
 <div class=doi><div><label for=giong>Giọng người kể</label><select id=giong><optgroup label="YupVox"><option>Mẹ Kể<option>Bố Kể<option>Cô Kể<option>Bà Kể</optgroup><optgroup label="VieNeu, miễn phí"><option>Ngọc Huyền<option>Đoan Trang<option>Minh Đức<option>Thiện Minh</optgroup></select></div>
@@ -48,11 +49,12 @@ let hn,ht,dang=false;const noi=t=>{$('noi').textContent=t;$('noi').hidden=false;
 async function api(p,b){const r=await fetch(p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{}),d=await r.json().catch(()=>({}));if(r.status===401&&p!=='/api/login'){$('login').hidden=false;throw Error('Cần đăng nhập')}if(!r.ok)throw Error(d.error||'Lỗi '+r.status);return d}
 $('lf').onsubmit=async e=>{e.preventDefault();try{await api('/api/login',{pw:$('pw').value});location.reload()}catch(x){$('pwE').textContent=x.message}}
 const gon=()=>document.querySelector('[name=gon]:checked').value==='1',TOI=9000
-function xem(){const s=$('kb').value.trim(),canh=(s.match(/^\s*CẢNH\s*:/gmi)||[]).length,tu=canh?s.split('\n').filter(d=>!/^\s*(TÊN|NHÃN|VAI|CẢNH)\s*:/i.test(d)).join(' ').split(/\s+/).filter(Boolean).length:s.split(/\s+/).filter(Boolean).length
- $('kieu').hidden=!!canh;$('kieu').style.display=canh?'none':'';const p=canh||!gon()?tu/170+.1:1.1,dai=s.length>TOI
+function xem(){const s=$('kb').value.trim(),canh=(s.match(/^\s*CẢNH\s*:/gmi)||[]).length,tu=s.split('\n').filter(d=>!/^\s*(TÊN|NHÃN|VAI|CẢNH)\s*:/i.test(d)).join(' ').split(/\s+/).filter(Boolean).length
+ $('kieu').hidden=!!canh;$('kieu').style.display=canh?'none':'';const p=canh||!gon()?tu/145+.12:1.1,dai=s.length>TOI
  $('dem').className=dai?'bao':'';$('dem').textContent=!s?'':dai?`Truyện dài ${s.length} ký tự, tối đa ${TOI}. Hãy chia thành nhiều phần.`:(canh?`${canh} cảnh, `:'')+`phim dài khoảng ${p<1?Math.round(p*60)+' giây':p.toFixed(1).replace('.',',')+' phút'}`
  $('go').disabled=dang||s.length<40||dai;nho('ctweb',JSON.stringify({kb:$('kb').value,gon:gon(),giong2:$('giong').value,nhac:$('nhac').value}))}
 for(const i of['kb','giong','nhac'])$(i).oninput=xem;$('kieu').onchange=xem
+$('lk').onsubmit=async e=>{e.preventDefault();const u=$('link').value.trim(),E=$('lkE'),b=$('lay');if(!u)return $('link').focus();if($('kb').value.trim()&&!confirm('Thay truyện đang có trong khung?'))return;b.disabled=true;b.textContent='Đang lấy';E.className='';E.textContent='';try{const d=await api('/api/ct/link',{url:u});$('kb').value=d.text;xem();E.textContent='Đã lấy truyện '+d.ten+'. Bạn đọc lại rồi bấm Dựng phim.'}catch(x){E.className='bao';E.textContent=x.message}b.disabled=false;b.textContent='Lấy truyện'}
 $('mau').onclick=async()=>{if($('kb').value.trim()&&!confirm('Thay truyện đang có bằng kịch bản mẫu?'))return;try{const r=await fetch('/ct/mau.txt');if(!r.ok)throw 0;$('kb').value=await r.text();xem()}catch{noi('Chưa tải được kịch bản mẫu.')}}
 function viec(t,s){$('viec').hidden=!t;$('viect').textContent=t||'';$('viecs').textContent=s||''}
 function ban(b){dang=b;$('go').textContent=b?'Đang dựng một phim':'Dựng phim';xem()}

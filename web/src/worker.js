@@ -7,6 +7,7 @@ import KT_PAGE from './kich_tinh.html';
 import DT_PAGE from './doi_that.html';
 import AM_PAGE from './anime.html';
 import CT_PAGE from './co_tich.html';
+import { linkTruyen, docTruyen } from './lay_truyen.js';
 import SUA_CANH from './sua_canh.html';     // bảng sửa từng cảnh
 import CHUNG from './chung.html';           // thanh chuyển phần mềm, lưu vào Ảnh, xem phim trong trang: dùng chung cho mọi trang
 
@@ -540,6 +541,14 @@ export default {
         const r = await rawFile(env, 'co_tich/MAU.txt');
         if (!r.ok) return new Response('Không có', { status: 404 });
         return new Response(r.body, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'private, max-age=60' } });
+      }
+      if (p === '/api/ct/link' && req.method === 'POST') {
+        const u = linkTruyen((await req.json()).url);
+        if (!u) return err('Link chưa đúng. Hãy dán link một truyện, ví dụ https://nhacotich.com/truyen/ba-chu-lon-con/');
+        let r; try { r = await fetch(u, { signal: AbortSignal.timeout(15000) }); } catch { return err('Trang nhacotich.com chưa trả lời, hãy thử lại.', 502); }
+        if (!r.ok) return err(r.status === 404 ? 'Không có truyện này trên nhacotich.com.' : 'Trang nhacotich.com báo lỗi ' + r.status + ', hãy thử lại.', 502);
+        const t = docTruyen(await r.text());
+        return t ? json({ ok: true, ...t }) : err('Trang này không có phần lời truyện để lấy. Hãy dán chữ vào khung.', 422);
       }
       if (p === '/api/ct/tao' && req.method === 'POST') {
         const d = await req.json(), script = String(d.script || '');
