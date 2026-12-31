@@ -6,8 +6,17 @@ import base64, io, json, os, re, threading, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); GOC = 'https://token.sensenova.ai/v1'
 VE = os.environ.get('SENSENOVA_IMAGE_MODEL') or 'sensenova-u1.6-lite'; CHU = os.environ.get('SENSENOVA_TEXT_MODEL') or 'sensenova-6.9-flash'; NHIN = os.environ.get('SENSENOVA_VISION_MODEL') or 'sensenova-6.8-flash-lite'      # soát tranh: model nhẹ đếm đúng mà nhanh gấp nhiều lần
-KIEU = ('Soft gouache storybook painting with visible paper texture, deep teal-green night palette, warm golden moonlight, gentle and cosy for small children, simple round shapes, '
-        'rosy cheeks and small dot eyes. No text, no letters, no watermark, nothing scary.')
+_CHUNG = ' Night mood of deep teal and warm golden moonlight unless the scene is clearly daytime. Gentle and cosy for small children, nothing scary. No text, no letters, no watermark.'
+KIEU = {      # mã -> lời tả nét vẽ. Thêm kiểu mới: thêm một dòng ở đây, một ảnh kieu/<mã>.jpg và một dòng trong web/src/co_tich.html
+    'mau_nuoc': 'Soft gouache storybook painting with visible paper texture, simple round shapes, rosy cheeks and small dot eyes.',
+    'hoat_hinh': 'Modern 2D cartoon animation frame, like a TV cartoon for small children: clean bold dark outlines, flat bright colours with simple cel shading, big expressive eyes, lively poses.',
+    'pixel': '16-bit pixel art like a classic adventure video game: big clearly visible square pixels, crisp hard edges, dark outlines, limited but natural palette, no smooth gradients, no blur.',
+    'cat_giay': 'Layered paper-cut craft illustration: every shape is cut from thick coloured paper, stacked in several layers with soft real shadows between them, visible paper fibre and clean cut edges, like a handmade paper diorama photographed from the front.',
+    'dat_nan': 'Stop-motion clay animation: characters and scenery hand-modelled from soft plasticine with fingerprints and rounded edges, miniature set, soft studio light, shallow depth of field.',
+    'ba_d': 'High quality 3D animated family film frame: soft rounded characters with big glossy eyes, detailed fur, skin and cloth, warm cinematic lighting, gentle depth of field.',
+    'dong_ho': 'Vietnamese Dong Ho folk woodblock print: bold black carved outlines, flat areas of natural pigments (brick red, ochre yellow, indigo, leaf green, shell white), slightly uneven ink, visible shimmering handmade diep paper texture, simple decorative clouds, bamboo and plants, flat perspective.',
+    'sap_mau': "Children's wax crayon drawing made by a skilled illustrator: visible waxy strokes and scribbled shading on rough white-grained paper, uneven coloured outlines, naive charming shapes, bright happy colours.",
+}
 def log(*a): print(*a, flush=True)
 def khoa():
     k = [x.strip() for x in os.environ.get('SENSENOVA_API_KEY', '').strip('"\' ').split('|') if x.strip()]
@@ -169,7 +178,7 @@ def soan(script, gon):
 
 # ---------------- vẽ ----------------
 def ve(mau, lenh, ra):
-    d = goi('/images/edits', dict(model=VE, images=[{'image_url': m} for m in mau], prompt=lenh, size='1024x1152', output_format='png', response_format='b64_json', watermark=False, prompt_extend=False), cho=75)
+    d = goi('/images/edits' if mau else '/images/generations', dict(model=VE, **({'images': [{'image_url': m} for m in mau]} if mau else {'n': 1}), prompt=lenh, size='1024x1152', output_format='png', response_format='b64_json', watermark=False, prompt_extend=False), cho=75)
     open(ra, 'wb').write(base64.b64decode(d['data'][0]['b64_json']))
 def soat(p, c, co, vang):
     """Máy nhìn lại tranh. Trả về (số chỗ sai hoặc None nếu không soát được, lời tả chỗ sai)"""
@@ -182,26 +191,33 @@ Return ONLY JSON: {{"thay": ["short description of each character seen"], "thua"
         L = {k: [str(x) for x in d.get(k) or []] for k in ('thua', 'thieu', 'meo')}
         return sum(map(len, L.values())), '; '.join(f'{n}: {", ".join(L[k])}' for k, n in (('thua', 'extra characters'), ('thieu', 'missing'), ('meo', 'deformed')) if L[k])
     except Exception as e: log('  không soát được tranh:', str(e)[:80]); return None, ''
-def ve_het(kb, tam):
-    NV = {str(x['ten']).strip().lower(): str(x.get('ta', '')) for x in kb['nhan_vat'] if isinstance(x, dict) and x.get('ten')}; goc = du_lieu(os.path.join(HERE, 'mau_tranh.jpg')); bao = []
+def o_vuong(p):
+    """Ép tranh pixel về lưới ô vuông thật: 256x288 ô, 96 màu."""
+    from PIL import Image
+    Image.open(p).convert('RGB').resize((256, 288), Image.BOX).quantize(96, dither=Image.Dither.NONE).convert('RGB').resize((1024, 1152), Image.NEAREST).save(p)
+def ve_het(kb, tam, kieu='mau_nuoc'):
+    kieu = kieu if kieu in KIEU else 'mau_nuoc'; net = 'Art style: ' + KIEU[kieu] + _CHUNG; log('Kiểu tranh:', kieu)
+    NV = {str(x['ten']).strip().lower(): str(x.get('ta', '')) for x in kb['nhan_vat'] if isinstance(x, dict) and x.get('ten')}; goc = [du_lieu(os.path.join(HERE, 'mau_tranh.jpg'))] if kieu == 'mau_nuoc' else []      # kiểu khác không kèm tranh màu nước, kẻo bị kéo về màu nước
+    bao = []
     for c in kb['canh']: c['co'] = [v for v in dict.fromkeys(str(x).strip().lower() for x in c.get('co') or []) if v in NV]
     can = [n for n in NV if any(n in c['co'] for c in kb['canh'])]
     def mau(n):
         ra = os.path.join(tam, f'nv{can.index(n)}.png')
-        ve([goc], f'Use ONLY the painting style, colours and light of the reference picture; do not copy its characters, houses or scene. {KIEU} Character sheet: exactly ONE single character, alone, full body, standing, centred, on a plain empty dark teal background with nothing else. The character: {NV[n]}', ra); return du_lieu(ra)
+        ve(goc, ('Use ONLY the painting style, colours and light of the reference picture; do not copy its characters, houses or scene. ' if goc else '') + f'{net} Character sheet: exactly ONE single character, alone, full body, standing, centred, on a plain empty dark teal background with nothing else. The character: {NV[n]}', ra); return du_lieu(ra)
     with ThreadPoolExecutor(4) as x: REF = dict(zip(can, x.map(mau, can)))
     log('Đã vẽ mẫu', len(can), 'nhân vật')
     def mot(i):
         c = kb['canh'][i]; ra = os.path.join(tam, f't{i:02d}.png'); co = c['co'][:4]; vang = '; '.join(NV[n] for n in NV if n not in c['co']); ta = '; '.join(NV[n] for n in co) or 'as described in the scene'; sua = ''; tot = None
         for lan in range(3):
             thu = os.path.join(tam, f't{i:02d}_{lan}.png')
-            ve([REF[n] for n in co] or [goc], (f'The {len(co)} reference picture(s) each show one character; keep exactly these designs, clothes and painting style. ' if co else 'Use only the painting style of the reference picture, not its characters. ') +
-               f'Paint one new storybook scene with a full detailed background. {KIEU} Scene: {c["tranh"]} Characters in the picture: {ta}. Total: {c["so"]}. Each of them appears once; nobody else anywhere, no one in the background or in windows unless the scene says so.{sua}', thu)
+            ve([REF[n] for n in co] or goc, (f'The {len(co)} reference picture(s) each show one character; keep exactly these designs, clothes and art style. ' if co else 'Use only the painting style of the reference picture, not its characters. ' if goc else '') +
+               f'Paint one new storybook scene with a full detailed background. {net} Scene: {c["tranh"]} Characters in the picture: {ta}. Total: {c["so"]}. Each of them appears once; nobody else anywhere, no one in the background or in windows unless the scene says so.{sua}', thu)
             sai, loi = soat(thu, c, ta, vang); log(f'  tranh {i + 1} lần {lan + 1}:', 'đúng' if sai == 0 else 'chưa soát được' if sai is None else 'sai ' + loi[:140])
             diem = 1.5 if sai is None else sai
             if tot is None or diem < tot: tot = diem; os.replace(thu, ra)      # giữ bản ít lỗi nhất
             if not sai: break
             sua = f' The previous attempt was wrong ({loi[:200]}). Correct this.'
+        if kieu == 'pixel': o_vuong(ra)
         if tot: bao.append(i + 1)
         return ra
     with ThreadPoolExecutor(4) as x: ds = list(x.map(mot, range(len(kb['canh']))))

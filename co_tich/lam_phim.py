@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Dựng video tranh cổ tích.  python co_tich/lam_phim.py job.json out
-job.json = {"script": "...", "gon": true, "giong_ke": "Mẹ Kể", "nhac": "nhe_nhang", "nhac_vol": 50}
+job.json = {"script": "...", "gon": true, "giong_ke": "Mẹ Kể", "nhac": "nhe_nhang", "nhac_vol": 50, "kieu": "mau_nuoc"}
 FAKE_TTS=1: tiếng giả. TRANH=thư_mục: dùng tranh có sẵn t00.png, t01.png… và kb.json, không gọi SenseNova."""
 import json, math, os, random, re, subprocess, sys, tempfile, time, unicodedata
 from concurrent.futures import ProcessPoolExecutor
@@ -163,7 +163,7 @@ def main(job, out):
         else:
             import hoa_si
             kb = hoa_si.soan(job['script'], bool(job.get('gon', True))); json.dump(kb, open(os.path.join(tam, 'kb.json'), 'w', encoding='utf-8'), ensure_ascii=False); log('Truyện:', kb['ten'], '|', len(kb['canh']), 'cảnh |', ', '.join(str(x.get('ten')) for x in kb['nhan_vat'] if isinstance(x, dict)))
-            tranh, bao = hoa_si.ve_het(kb, tam); log(f'Tranh xong sau {time.time() - t0:.0f}s')
+            tranh, bao = hoa_si.ve_het(kb, tam, str(job.get('kieu') or 'mau_nuoc')); log(f'Tranh xong sau {time.time() - t0:.0f}s')
         L, dai, m4a, kt, hong = lam_tieng(kb, chon_giong(kb, job.get('giong_ke') or 'Mẹ Kể'), tam, str(job.get('nhac', 'nhe_nhang')), float(job.get('nhac_vol', 50))); log(f'Tiếng xong sau {time.time() - t0:.0f}s, phim {dai:.1f}s')
         d = dict(ten=kb['ten'], nhan=kb['nhan'], L=L, dai=dai, tranh=tranh); n = int(dai * FPS); m = max(1, math.ceil(n / 75)); B = [n * i // m for i in range(m + 1)]
         with ProcessPoolExecutor(os.cpu_count() or 2) as x: fs = list(x.map(khuc, [(d, tam, i, B[i], B[i + 1]) for i in range(m)]))
@@ -171,7 +171,7 @@ def main(job, out):
         subprocess.run([FF, '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', ds, '-i', m4a, '-c', 'copy', '-movflags', '+faststart', '-shortest', os.path.join(out, tep)], check=True)
         May(d).khung(min(2.2, L[0]['b'])).convert('RGB').save(os.path.join(out, 'bia_doc.jpg'), quality=90)
         vai = {l['vai']: l['giong'] for l in L if l['vai'] != 'KỂ'}; kb_chu = f'TÊN: {kb["ten"]}\nNHÃN: {kb["nhan"]}\n' + ('VAI: ' + '; '.join(f'{a} = {b}' for a, b in vai.items()) + '\n' if vai else '') + ''.join(f'\nCẢNH: {c.get("ta") or c.get("tranh", "")}\n' + ''.join(f'{y["vai"]}: {y["loi"]}\n' for y in c['cau']) for c in kb['canh'])
-        info.update(ok=True, title=kb['ten'], seconds=round(dai, 1), file=tep, script=kb_chu, tranh_can_xem=bao, giong_du_phong=hong, doc_chua_ro=[k['cau'] for k in kt if k['diem'] < .85 and not k['mat_tieng']], cau_mat_tieng=[k['cau'] for k in kt if k['mat_tieng']], chua_kiem_giong=any(k['chua_kiem'] for k in kt), phut_dung=round((time.time() - t0) / 60, 1))
+        info.update(ok=True, kieu=str(job.get('kieu') or 'mau_nuoc'), title=kb['ten'], seconds=round(dai, 1), file=tep, script=kb_chu, tranh_can_xem=bao, giong_du_phong=hong, doc_chua_ro=[k['cau'] for k in kt if k['diem'] < .85 and not k['mat_tieng']], cau_mat_tieng=[k['cau'] for k in kt if k['mat_tieng']], chua_kiem_giong=any(k['chua_kiem'] for k in kt), phut_dung=round((time.time() - t0) / 60, 1))
     except Exception as e: import traceback; traceback.print_exc(); info['error'] = str(e)[:300] or type(e).__name__
     json.dump(info, open(os.path.join(out, 'info.json'), 'w', encoding='utf-8'), ensure_ascii=False); log('Xong' if info['ok'] else 'LỖI', f'{time.time() - t0:.0f}s'); return 0 if info['ok'] else 1
 if __name__ == '__main__': sys.exit(main(json.load(open(sys.argv[1], encoding='utf-8')), sys.argv[2] if len(sys.argv) > 2 else 'out'))
