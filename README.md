@@ -53,14 +53,13 @@ Mất khoảng 30 phút. Không cần cài gì lên máy tính, mọi thao tác 
 1. Bấm **Fork** ở góc trên trang này, rồi **Create fork**.
 2. Mở kho vừa chép, vào tab **Actions**, bấm nút xanh đồng ý cho chạy.
 
-### Bước 2. Sửa hai chỗ đang ghi tài khoản cũ
+### Bước 2. Sửa chỗ đang ghi tài khoản cũ
 
 Mở từng tệp trên GitHub, bấm hình cây bút để sửa, xong bấm **Commit changes**.
 
 | Tệp | Dòng cần sửa | Sửa thành |
 |---|---|---|
 | `web/wrangler.toml` | `REPO = "kenhgt247/video"` | `REPO = "tên-bạn/tên-kho"` |
-| `.github/workflows/deploy-web.yml` | `CLOUDFLARE_ACCOUNT_ID: ...` | Mã tài khoản Cloudflare của bạn |
 
 Mã tài khoản (Account ID) nằm trong trang quản lý Cloudflare, mục **Workers & Pages**. Mở mục này ít nhất một lần để Cloudflare tạo cho bạn địa chỉ `workers.dev`. Trong `web/wrangler.toml` bạn cũng có thể đổi `name`, tên này sẽ thành địa chỉ trang web.
 
@@ -81,6 +80,7 @@ Trong kho của bạn: **Settings** → **Secrets and variables** → **Actions*
 |---|---|---|
 | `GH_PAT` | Chìa khóa GitHub | Có |
 | `CF_API_TOKEN` | Chìa khóa Cloudflare | Có |
+| `CLOUDFLARE_ID` | Mã tài khoản Cloudflare (Account ID) | Có |
 | `APP_PASSWORD` | Mật khẩu vào trang web, bạn tự đặt, nên dài và khó đoán | Có |
 | `CLAUDE_KEY` | Khóa Claude API, cho nút "Claude viết kịch bản" ở trang Vẽ tay. Tính tiền theo lượt | Không |
 | `SUPADATA_KEY` | Khóa [Supadata](https://supadata.ai), để lấy lời từ link video | Không |
@@ -242,7 +242,7 @@ Hãy tham khảo cách chia thư mục của kho https://github.com/kenhgt247/vi
 |---|---|
 | "GitHub không nhận lệnh dựng (401)" hoặc "(403)" | Chìa khóa `GH_PAT` hết hạn hoặc thiếu quyền Actions, Contents. Tạo lại, thay vào Secrets, rồi chạy lại **Dang trang web** |
 | "GitHub không nhận lệnh dựng (404)" | Dòng `REPO` trong `web/wrangler.toml` chưa đúng, hoặc chìa khóa chưa được chọn kho này |
-| Bước đăng web báo lỗi Cloudflare | Kiểm tra `CLOUDFLARE_ACCOUNT_ID` và `CF_API_TOKEN` |
+| Bước đăng web báo lỗi Cloudflare | Kiểm tra `CLOUDFLARE_ID` và `CF_API_TOKEN` |
 | Chờ mãi không thấy dựng | Vào tab **Actions** xem đã bật chưa. Kho riêng tư có thể đã hết số phút miễn phí |
 | Lần dựng đầu rất lâu | Bình thường: máy phải tải thư viện và mô hình giọng đọc, các lần sau nhanh hơn |
 | Đọc sai một từ | Thêm từ đó vào `engine/phat_am.json` |
