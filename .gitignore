@@ -2,3 +2,5 @@ out/
 __pycache__/
 *.pyc
 job.json
+.env
+.env.*
