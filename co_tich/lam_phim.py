@@ -16,6 +16,7 @@ MAU_VAI = [(240, 134, 100), (143, 208, 168), (182, 160, 226), (130, 190, 230), (
 GIONG = {'nam': ['Chàng trai', 'Bố Kể'], 'nu': ['Cô gái', 'Cô Kể'], 'be_trai': ['Chàng trai', 'Cô gái'], 'be_gai': ['Cô gái', 'Cô Kể'], 'ong': ['Ông Bụt', 'Bố Kể'], 'ba': ['Bà Kể', 'Cô Kể'], 'gian': ['Kẻ gian', 'Chằn tinh'], 'di_ghe': ['Dì ghẻ', 'Cô Kể'], 'du': ['Chằn tinh', 'Kẻ gian']}
 NGUOI_KE = {'Mẹ Kể': 'Mẹ kể', 'Bố Kể': 'Bố kể', 'Cô Kể': 'Cô kể', 'Bà Kể': 'Bà kể'}
 GIONG_NAM = {'Minh Đức', 'Thiện Minh', 'Phạm Tuyên', 'Hải Đăng', 'Quốc Tuấn', 'Xuân Vĩnh', 'Thanh Bình', 'Thiền Tâm Đức'}
+TO = 1.5      # âm lượng cả phim: 1 = mức chuẩn -16 LUFS, 1.5 = 150%
 def log(*a): print(*a, flush=True)
 def F(n, w=600): f = ImageFont.truetype(os.path.join(GOC, 'engine/assets/fonts/Montserrat.ttf'), n); f.set_variation_by_axes([w]); return f
 def G(n): return ImageFont.truetype(os.path.join(HERE, 'NotoSerif-Bold.ttf'), n)
@@ -39,7 +40,7 @@ def lam_tieng(kb, giong, tam, nhac, vol):
         if i: n = int((.75 if l['c'] != truoc else .3) * SR); out.append(np.zeros(n, np.float32)); p += n
         l['a'] = p / SR; p += len(a); l['b'] = p / SR; out.append(a.astype(np.float32)); truoc = l['c']
     n = int(max(2.2, 6.3 - (p / SR - L[-1]['a'])) * SR); out.append(np.zeros(n, np.float32)); x = np.concatenate(out); dai = len(x) / SR; f = os.path.join(tam, 'loi.wav'); m4a = os.path.join(tam, 'tieng.m4a')
-    wavfile.write(f, SR, (np.clip(x, -1, 1) * 32767).astype(np.int16)); nh = os.path.join(GOC, 'engine/assets/nhac', nhac + '.m4a'); can = 'loudnorm=I=-16:TP=-1.5,aresample=48000'
+    wavfile.write(f, SR, (np.clip(x, -1, 1) * 32767).astype(np.int16)); nh = os.path.join(GOC, 'engine/assets/nhac', nhac + '.m4a'); can = f'loudnorm=I=-16:TP=-1.5,aresample=48000,volume={TO},alimiter=limit=0.89:attack=3:release=80:level=false'
     if nhac and vol > 0 and os.path.isfile(nh):
         lo = ['-stream_loop', '-1', '-i', nh, '-filter_complex', f'[1:a]volume={-19 + 20 * math.log10(vol / 50):.1f}dB,afade=t=in:d=1.5,afade=t=out:st={dai - 2.5:.2f}:d=2.5,aformat=sample_rates=44100:channel_layouts=stereo[m];[0:a]pan=stereo|c0=c0|c1=c0[v];[v][m]amix=inputs=2:duration=first:normalize=0,{can}']
     else: lo = ['-af', can, '-ac', '2']
