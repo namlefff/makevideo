@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Đọc truyện thành cảnh và vẽ tranh bằng SenseNova. Cần SENSENOVA_API_KEY (KHOA_1|KHOA_2: khoá sau chỉ dùng khi khoá trước bị từ chối).
+"""Đọc truyện thành cảnh và vẽ tranh bằng SenseNova. Cần SENSENOVA_API_KEY (KHOA_1|KHOA_2: xoay vòng, khoá hết hạn mức thì nghỉ).
 Trình tự: chữ -> cảnh -> mỗi nhân vật một tranh mẫu (theo mau_tranh.jpg) -> từng cảnh chỉ kèm tranh mẫu của người có mặt -> máy soát lại.
 Đừng gộp cả dàn nhân vật vào một tranh mẫu: AI sẽ vẽ luôn người vắng mặt vào mọi cảnh."""
 import base64, io, json, os, re, threading, time, urllib.error, urllib.request
@@ -13,25 +13,39 @@ def khoa():
     k = [x.strip() for x in os.environ.get('SENSENOVA_API_KEY', '').strip('"\' ').split('|') if x.strip()]
     if not k: raise RuntimeError('Chưa có khoá SENSENOVA_API_KEY trong mục Secrets của GitHub.')
     return k
-_hong = set(); _khoa = threading.Lock()
+_nghi = {}; _khoa = threading.Lock(); _luot = [0]      # khoá -> (nghỉ tới lúc nào, vì sao)
+def _chon():
+    """Khoá kế tiếp còn dùng được, chia đều các khoá. Không còn khoá nào thì trả về (None, số giây chờ)."""
+    with _khoa:
+        K = khoa(); gio = time.time()
+        for _ in K:
+            k = K[_luot[0] % len(K)]; _luot[0] += 1
+            if _nghi.get(k, (0,))[0] <= gio: return k, 0
+        return None, min(_nghi[k][0] for k in K) - gio
+def _cho_nghi(k, giay, vi):
+    with _khoa: _nghi[k] = (time.time() + giay, vi)
 def goi(duong, than, cho=150, luot=6):
-    """Gọi API. Bận hoặc hết lượt thì chờ rồi thử lại; khoá bị từ chối thì sang khoá sau."""
-    loi = ''; du = json.dumps(than).encode()
-    for lan in range(luot):
-        k = next((x for x in khoa() if x not in _hong), None)
-        if not k: raise RuntimeError('SenseNova từ chối khoá API. Hãy tạo khoá mới.')
+    """Gọi API, xoay vòng các khoá: khoá hết hạn mức hoặc bị từ chối thì sang khoá khác, máy chủ bận thì chờ rồi thử lại."""
+    loi = ''; du = json.dumps(than).encode(); lan = 0; doi = 0
+    while lan < luot:
+        k, cho_khoa = _chon()
+        if not k:
+            if cho_khoa > 90 or doi >= 8:
+                vi = {v[1] for v in _nghi.values()}
+                raise RuntimeError('SenseNova đã hết lượt vẽ ở tất cả các khoá. Hãy chờ vài giờ rồi dựng lại.' if 'het' in vi else 'SenseNova từ chối khoá API. Hãy tạo khoá mới.' if vi == {'sai'} else 'SenseNova đang quá tải. Hãy dựng lại sau.')
+            doi += 1; time.sleep(cho_khoa + 1); continue
         try:
             q = urllib.request.Request(GOC + duong, du, {'Authorization': 'Bearer ' + k, 'Content-Type': 'application/json'})
             with urllib.request.urlopen(q, timeout=cho) as r: return json.load(r)
         except urllib.error.HTTPError as e:
-            loi = f'{e.code} ' + e.read()[:200].decode('utf-8', 'replace')
-            if e.code == 401 or e.code == 403 and 'key' in loi.lower():
-                with _khoa: _hong.add(k)
-                continue
+            loi = f'{e.code} ' + e.read()[:200].decode('utf-8', 'replace'); t = loi.lower(); so = khoa().index(k) + 1
+            if e.code == 429 and 'entitlement' in t: _cho_nghi(k, 3600, 'het'); log(f'  khoá số {so} hết hạn mức, sang khoá khác'); continue
+            if e.code == 401 or e.code == 403 and 'key' in t: _cho_nghi(k, 1e6, 'sai'); log(f'  khoá số {so} bị từ chối, sang khoá khác'); continue
+            if e.code == 429 and 'rpm' in t: _cho_nghi(k, 20, 'ban'); continue
             if e.code not in (408, 429) and e.code < 500: break
         except Exception as e: loi = type(e).__name__ + ' ' + str(e)[:120]
-        log(f'  SenseNova chưa trả lời ({duong}, lần {lan + 1}/{luot}): {loi[:120]}')
-        if lan < luot - 1: time.sleep(min(60, 5 * 2 ** lan))
+        lan += 1; log(f'  SenseNova chưa trả lời ({duong}, lần {lan}/{luot}): {loi[:120]}')
+        if lan < luot: time.sleep(min(60, 5 * 2 ** (lan - 1)))
     raise RuntimeError('SenseNova: ' + loi)
 def hoi(chu, anh=None, dai=8000, **them):
     nd = [{'type': 'text', 'text': chu}] + ([{'type': 'image_url', 'image_url': {'url': anh}}] if anh else [])
