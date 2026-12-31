@@ -1,0 +1,316 @@
+<!doctype html><html lang=vi><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Đời thật</title>
+<link rel=apple-touch-icon href=/apple-touch-icon.png><meta name=theme-color content="#17130f">
+<style>
+@font-face{font-family:T;src:url(/kc/chu.ttf);font-weight:100 900;font-display:swap}
+:root{--den:#17130f;--giay:#f6eee0;--the:#fffaf1;--do:#c8202c;--vang:#ffd93b;--phu:#62584e;--vien:#e2d5c0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--giay);color:var(--den);font:500 16px/1.55 T,system-ui,sans-serif;overflow-x:hidden}
+#dau{background:var(--den);color:var(--vang);position:sticky;top:0;z-index:20;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px}#dau>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:900;font-size:20px}#dau a{color:#cfc3b2;font-size:13px;font-weight:600;text-decoration:none;margin-left:14px}
+#buoc{display:none}main{max-width:1160px;margin:auto;padding:16px 14px 40px;display:grid;gap:18px}@media(min-width:900px){main{grid-template-columns:1fr 1fr;align-items:start}}
+.cot{display:grid;gap:18px;min-width:0}section{background:var(--the);border:1px solid var(--vien);border-radius:18px;padding:18px;min-width:0}
+h2{font-size:19px;font-weight:900;margin:0 0 4px}p{margin:4px 0 12px;color:var(--phu);font-size:14px}label{display:block;font-size:14px;font-weight:700;margin-bottom:12px}
+input,select,textarea,button{font:inherit;color:inherit}input,select,textarea{width:100%;border:1.5px solid var(--vien);border-radius:12px;background:#fff;padding:12px;margin-top:5px;font-size:16px;font-weight:500}select{min-height:50px;appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%2362584e' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 13px center;padding-right:34px}textarea{resize:vertical;line-height:1.6}
+:focus-visible{outline:3px solid #e8a200;outline-offset:1px}.hai{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button,.nut{border:1.5px solid var(--den);background:#fff;border-radius:13px;padding:11px 14px;min-height:48px;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;color:var(--den);display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.chinh{background:var(--do);border-color:var(--do);color:#fff}.toi{background:var(--den);color:var(--vang)}button:disabled{opacity:.45;cursor:default}.rong{width:100%}.to{min-height:56px;font-size:17px}.hang{display:flex;gap:8px;flex-wrap:wrap}.hang>*{flex:1}
+.nho{padding:7px 12px;min-height:44px;font-size:14px}.ds button{display:block;width:100%;text-align:left;margin-top:9px;padding:13px 15px}.ds small{display:block;font-weight:500;color:var(--phu);font-size:13px;line-height:1.4}.ds .chinh small{color:#ffdcd8}
+.mo3{margin-top:14px}.mo3 .nut{font-size:14px;border-color:var(--vien)}
+#kb{height:300px;font-size:15px}#dem{font-size:14px;font-weight:700;margin:10px 0}#thieu{background:#c8202f;color:#fff;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.45;font-weight:600}#bao{margin:8px 0 0;padding:0;list-style:none;font-size:14px}#bao button{background:#ffeccd;border:0;border-radius:10px;padding:9px 12px;margin-top:6px;width:100%;justify-content:flex-start;text-align:left;font-weight:600;min-height:44px;font-size:14px}
+#khungxem{background:var(--den);border-radius:16px;overflow:hidden;display:grid;place-items:center;position:relative;cursor:pointer}canvas#c{width:auto;display:block;max-width:100%;max-height:60vh}
+#play{position:absolute;width:74px;height:74px;border-radius:50%;background:rgba(200,32,44,.94);border:0;padding:0 0 0 6px;pointer-events:none}#play svg{width:30px;fill:#fff}
+#thanh{width:100%;accent-color:var(--do);margin:12px 0 4px;padding:0;border:0;background:none;height:34px}.gio{display:flex;justify-content:space-between;font-size:13px;color:var(--phu);font-weight:600;margin-bottom:10px}
+.chon{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#efe3ce;border-radius:13px;padding:4px;gap:3px;margin:6px 0 14px}.chon button{border:0;background:none;min-height:42px;padding:6px 4px;font-size:14px;border-radius:10px}.chon button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px rgba(60,40,10,.2)}
+.vai{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}.vai button{display:block;padding:4px 3px 7px;font-size:12px;line-height:1.25;min-height:0;border-color:var(--vien);font-weight:700}.vai img{width:100%;display:block;aspect-ratio:1;object-fit:contain}
+.canh{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}.canh button{display:block;padding:0 0 7px;overflow:hidden;font-size:13px;border-color:var(--vien);min-height:0}.canh img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;margin-bottom:6px;background:#ddd}
+summary{font-weight:900;font-size:17px;cursor:pointer;padding:8px 0}h3{font-size:13px;margin:16px 0 7px;color:var(--do);font-weight:800}.the{display:flex;flex-wrap:wrap;gap:7px}.the button{padding:6px 13px;min-height:42px;font-size:14px;border-color:var(--vien);border-radius:21px}
+#viec{border-radius:16px;background:var(--den);color:#fff;padding:16px 18px;margin-bottom:16px}#viec b{display:block;font-size:17px;color:var(--vang)}#viec span{font-size:14px}#viec i{display:block;height:8px;border-radius:8px;background:#3a332b;overflow:hidden;margin-top:12px}#viec i::after{content:"";display:block;width:35%;height:100%;border-radius:8px;background:var(--vang);animation:chay 1.8s ease-in-out infinite alternate}@keyframes chay{to{transform:translateX(186%)}}@media(prefers-reduced-motion:reduce){#viec i::after{animation:none;width:100%;opacity:.5}}
+.phim{display:grid;grid-template-columns:96px 1fr;gap:14px;border-top:1px solid var(--vien);padding:16px 0}.phim:first-child{border:0}.phim .bia{padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--den);aspect-ratio:9/16;min-height:0;position:relative;width:96px}.phim .bia img{width:100%;height:100%;object-fit:cover}.phim .bia svg{position:absolute;width:34px;fill:#fff;filter:drop-shadow(0 1px 4px #000)}
+.phim h4{margin:0;font-size:16px;font-weight:800;line-height:1.3}.phim small{color:var(--phu);font-size:13px}.phim .nut,.phim .hang button{min-height:44px;font-size:14px;padding:8px 10px}.phim .hang{margin-top:9px}.phim details{margin-top:4px}.phim summary{font-size:14px;font-weight:700;color:var(--phu)}
+.baichu{white-space:pre-wrap;background:#fff;border:1px solid var(--vien);border-radius:12px;padding:12px;font-size:14px;margin-bottom:8px}
+#login{position:fixed;inset:0;background:var(--den);display:grid;place-items:center;z-index:60;padding:20px}#login form{background:var(--the);border-radius:20px;padding:24px;width:min(100%,360px)}.loi{color:var(--do);font-weight:700}
+#nhac_{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--den);color:#fff;border-radius:24px;padding:11px 20px;font-size:14px;font-weight:600;z-index:55;max-width:88vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}#nhac_.hien{opacity:1}
+.chidt{display:none}
+@media(max-width:760px){
+#dau{padding-bottom:10px}#dau>div:first-child{display:none}#buoc{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#buoc button{border:0;background:none;color:#b9ad9c;min-height:52px;padding:4px 2px;font-size:14px;flex-direction:column;gap:3px;border-radius:12px;line-height:1.1}#buoc button b{width:24px;height:24px;border-radius:50%;background:#3a332b;color:#e9dfce;font-size:13px;display:grid;place-items:center}
+#buoc button[aria-current]{color:#fff}#buoc button[aria-current] b{background:var(--do);color:#fff}#buoc button.xong b{background:#2f7d4f;color:#fff}
+main{display:block;padding:14px 14px 24px}.cot{display:contents}section{display:none;padding:18px 16px;margin-bottom:14px}body[data-b="1"] section[data-b="1"],body[data-b="2"] section[data-b="2"],body[data-b="3"] section[data-b="3"],body[data-b="4"] section[data-b="4"]{display:block}
+h2{font-size:22px;line-height:1.25}p{font-size:15px}.chidt{display:flex}#kb{height:44vh}canvas#c{width:auto;max-height:54vh}.maytinh{display:none}}
+
+/* máy tính: ba bước nằm cạnh nhau, không phải cuộn đi tìm */
+@media(min-width:761px){#dau{display:none}main{max-width:1500px;padding:20px}h2{font-size:18px}
+ section[data-b="1"]>h2::before,#sec2>h2::before,section[data-b="3"]>h2::before{content:"1";display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--do);color:#fff;font-size:15px;margin-right:9px;vertical-align:2px}#sec2>h2::before{content:"2"}section[data-b="3"]>h2::before{content:"3"}
+ button:hover:not(:disabled),.nut:hover{filter:brightness(.95)}.nho{min-height:40px}}
+@media(min-width:1280px){main{display:grid;grid-template-columns:minmax(300px,1fr) minmax(360px,1.25fr) minmax(340px,1.1fr);grid-template-rows:auto 1fr auto;gap:16px;align-items:start}.cot{display:contents}
+ section[data-b="1"]{grid-column:1;grid-row:1/4}#sec2{grid-column:2;grid-row:1/3}#seckho{grid-column:2;grid-row:3}section[data-b="3"]{grid-column:3;grid-row:1}section[data-b="4"]{grid-column:3;grid-row:2/4}#anhs{max-height:44vh;overflow:auto;align-content:start}#anhs:empty{display:none}#ytuong{height:76px}label{margin-bottom:9px}
+ #kb{height:max(320px,calc(100vh - 330px))}canvas#c{width:auto;max-height:44vh}.ds button{padding:10px 13px;margin-top:7px}}
+</style>
+<style>#kc{margin:12px 0 0;border:1.5px solid #d9a400;background:#fff6d6;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5}#kc b{display:block;margin-bottom:4px}#kc label{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:10px 0 0}#kc input{width:22px;height:22px;margin:0;flex:none}#kc ul{margin:0;padding-left:18px}#bao li{margin-top:4px}#thu{margin-top:12px}</style>
+<div id=login hidden><form id=lf><h2>Đời thật</h2><p>Nhập mật khẩu, giống các trang khác.</p><input id=pw type=password autocomplete=current-password aria-label="Mật khẩu"><button class="chinh rong to" style="margin-top:12px">Vào</button><p class=loi id=pwE></p></form></div>
+<header id=dau><div><span>ĐỜI THẬT</span></div><nav id=buoc aria-label="Các bước"><button data-b=1><b>1</b>Câu lệnh</button><button data-b=2><b>2</b>Kịch bản</button><button data-b=3><b>3</b>Xem thử</button><button data-b=4><b>4</b>Phim</button></nav></header>
+<main><div class=cot>
+<section data-b=1><h2>Lấy câu lệnh viết chuyện</h2><p>Chép câu lệnh, dán vào ChatGPT. Nó viết kịch bản đúng dạng máy đọc được.</p>
+<label style="margin-bottom:0">Chuyện ở đâu</label><div class=chon id=nuoc role=group aria-label="Chuyện ở đâu"><button data-k=dai aria-pressed=true>Đài Loan</button><button data-k=han aria-pressed=false>Hàn Quốc</button></div>
+<label>Chủ đề<select id=dong></select></label>
+<label>Ý của bạn (có thể để trống)<textarea id=y rows=3 placeholder="Ví dụ: em gái làm quán rượu, giấu mẹ, một tối gặp đúng thầy giáo vào uống"></textarea></label>
+<label>Phim dài<select id=dai><option value=1>Khoảng 1 phút</option><option value=1.5 selected>Khoảng 1 phút rưỡi</option><option value=2>Khoảng 2 phút</option><option value=3>Khoảng 3 phút</option></select></label>
+<div class=ds>
+<button id=l1>Chép lệnh tìm 10 chuyện<small>Chưa biết làm gì thì bấm nút này trước. Nó tìm chuyện có thật rồi đưa 10 ý, bạn chọn một số.</small></button>
+<button id=l2 class=chinh>Chép lệnh viết kịch bản<small>Dán vào là có kịch bản hoàn chỉnh. Dùng tiếp được sau khi chọn ý ở trên.</small></button>
+<button id=l3>Chép lệnh sửa cho dễ hiểu và cuốn hơn<small>Dán ngay sau khi nó viết xong, nếu bạn thấy khó hiểu hoặc còn nhạt.</small></button></div>
+<div class="hang mo3"><a class="nut nho" href="https://chatgpt.com/" target=_blank rel=noopener>Mở ChatGPT</a><a class="nut nho" href="https://gemini.google.com/app" target=_blank rel=noopener>Gemini</a></div></section>
+<section data-b=2 id=sec2><h2>Dán kịch bản</h2><p>Ô này để dán kịch bản ChatGPT viết. Muốn xem cách viết thì bấm Kịch bản mẫu.</p>
+<div class=hang style="margin-bottom:8px"><button id=dan class=chinh>Dán</button><button id=xoa>Xóa hết</button><button id=mau>Kịch bản mẫu</button></div>
+<textarea id=kb spellcheck=false aria-label="Kịch bản" placeholder="TÊN: ...&#10;NGƯỜI KỂ: ...&#10;VAI: ...&#10;CẢNH: ..."></textarea><div id=dem></div><ul id=bao></ul><button id=suabao class=rong hidden style="margin-top:10px">Chép lỗi cho ChatGPT sửa</button><div id=kc hidden></div>
+<button class="chidt chinh rong to" style="margin-top:14px" id=sang3>Xem thử</button></section>
+</div><div class=cot>
+<section data-b=3><h2>Xem thử rồi dựng phim</h2><p>Chạm vào hình để chạy. Bản xem thử chưa có tiếng.</p>
+<div id=khungxem><canvas id=c width=1080 height=1920></canvas><button id=play aria-label="Chạy thử" tabindex=-1><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg></button></div>
+<input type=range id=thanh min=0 max=1000 value=0 aria-label="Tua phim"><div class=gio><span id=g1>0:00</span><span id=g2>0:00</span></div>
+<label>Nhạc nền<select id=nhac><option value="">Theo kịch bản</option><option value=tram_lang>Trầm lắng</option><option value=nhe_nhang>Nhẹ nhàng</option><option value=tuoi_sang>Tươi sáng</option><option value=tat>Không nhạc</option></select></label>
+<button class="chinh rong to" id=go disabled>Dựng phim</button></section>
+<section data-b=4><h2>Phim của bạn</h2><p class=maytinh>Phim dựng trên máy chủ, tắt trang vẫn chạy tiếp.</p><div id=viec hidden><b id=viect></b><span id=viecs></span><i></i></div><div id=ds><p>Đang tải…</p></div></section>
+</div></main><div id=nhac_ role=status></div>
+<script>const CHU=(s,w=900)=>`${w} ${s}px T`,vien=(g,s,x,y,co_,f,w=14,v=DEN,cn='center')=>{g.font=CHU(co_);g.textAlign=cn;g.textBaseline='middle';g.lineJoin='round';g.lineWidth=w;g.strokeStyle=v;g.strokeText(s,x,y);g.fillStyle=f;g.fillText(s,x,y)};</script>
+<script src=/am/hinh_chung.js></script><script src=/kt/nhan_vat.js></script><script src=/kt/kho.js></script><script src=/kt/do_vat.js></script><script src=/kt/ghep.js></script><script src=/dt/may.js></script>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},co=typeof CT!=='undefined'
+const noi=s=>{const n=$('nhac_');n.textContent=s;n.classList.add('hien');clearTimeout(n.h);n.h=setTimeout(()=>n.classList.remove('hien'),3200)}
+const sang=b=>{document.body.dataset.b=b;for(const x of $('buoc').children)x.toggleAttribute('aria-current',x.dataset.b===String(b));scrollTo(0,0);if(b!=3)dung_()};for(const x of $('buoc').children)x.onclick=()=>sang(x.dataset.b);let chay=0;const dung_=()=>{chay=0;$('play').hidden=false}
+async function api(p,b){const r=await fetch(p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{}),d=await r.json().catch(()=>({}));if(r.status===401&&p!=='/api/login'){$('login').hidden=false;throw Error('Cần đăng nhập')}if(!r.ok)throw Error(d.error||'Lỗi '+r.status);return d}
+$('lf').onsubmit=async e=>{e.preventDefault();try{await api('/api/login',{pw:$('pw').value});location.reload()}catch(x){$('pwE').textContent=x.message}}
+sang(1);if(!co){$('login').hidden=false;return}
+// ================= CHỦ ĐỀ =================
+const CD={dai:{
+'ChatGPT tự chọn':'',
+'Làm quán karaoke, quán rượu':'bắt đầu bằng bưng nước, lương cao bất thường, lún dần từng bước, đêm bị kiểm tra',
+'Va chạm xe máy rồi bỏ chạy':'không bằng lái, mười giây quyết định, camera, người bị thương',
+'Rút tiền hộ, nhận tiền hộ':'việc nhẹ mỗi lần vài nghìn tệ, hóa ra là tay chân của đường dây lừa đảo',
+'Cho mượn, bán thẻ ngân hàng':'giúp bạn nhận một khoản tiền, tài khoản bị khóa, công an tìm đến',
+'Làm thêm không giấy phép':'bạn bè bảo không ai kiểm tra đâu, ngày bị kiểm tra ai cũng biến mất',
+'Quá giờ làm, trượt môn':'làm hai ca kiếm tiền trả nợ, ngủ gật trên lớp, thư của trường',
+'Đồng hương lừa đồng hương':'giữ hộ hộ chiếu, tìm phòng hộ, vay nóng, người nói giọng quê mình',
+'Chủ quán quỵt lương':'làm ba tháng, chủ dọa báo cảnh sát, em có nên im lặng',
+'Trốn ra ngoài làm':'bỏ trường đi làm chui, tiền nhiều, ốm không dám vào viện',
+'Nợ tiền đi du học':'bố mẹ cầm sổ đỏ, con giấu chuyện nghỉ học, cả xóm tưởng giàu',
+'Yêu và bị lừa tình, lừa tiền':'quen trên mạng, mượn tiền, bí mật của người yêu',
+'Chuyện phòng trọ, ký túc xá':'mất tiền trong phòng, bạn cùng phòng lạ lùng, chủ nhà vào phòng khi vắng',
+'Giấu bố mẹ':'cuộc gọi video dựng cảnh, bố bất ngờ bay sang thăm',
+'Bị lừa trước ngày bay':'trung tâm ma, giấy báo nhập học giả, cả nhà đã làm cơm tiễn'},
+han:{
+'ChatGPT tự chọn':'',
+'Làm quán karaoke, quán rượu':'bị phát hiện một lần là có thể phải rời Hàn Quốc',
+'Chạy giao hàng bằng tài khoản người khác':'mượn tài khoản, tai nạn giữa đêm tuyết, không dám gọi cấp cứu',
+'Cho mượn thẻ, sổ ngân hàng':'việc nhẹ trên mạng, sổ bị dùng để lừa đảo',
+'Làm thêm không xin phép':'nông trại, nhà hàng, chủ không ký giấy',
+'Quỵt lương':'chủ khất từng tháng, bạn cùng làm bỏ cuộc hết',
+'Tiền bảo lãnh và nợ nần':'vay để chứng minh tài chính, lãi chạy từng ngày',
+'Bỏ trốn ra ngoài':'được rủ bỏ trường, sau đó không về được',
+'Đồng hương lừa đồng hương':'nhận tìm phòng, tìm việc hộ rồi biến mất',
+'Áp lực tiếng Hàn, trượt lớp':'giấu nhà việc bị đuổi học',
+'Mùa đông trong phòng trọ':'phòng bé, hàng xóm lạ, tiếng gõ tường mỗi đêm',
+'Yêu và bị lừa':'người yêu hoàn hảo, bí mật trong điện thoại',
+'Giấu bố mẹ':'cuộc gọi video dựng cảnh, mẹ gửi đồ ăn sang'}}
+const SO={dai:`- Làm thêm phải có giấy phép TRƯỚC khi đi làm. Trong kỳ học tối đa 20 giờ mỗi tuần.
+- Làm không giấy phép: phạt 30.000 đến 150.000 Đài tệ, còn có thể bị buộc rời Đài Loan (Luật Dịch vụ việc làm, điều 43 và 68). Chủ thuê người không phép: phạt 150.000 đến 750.000 Đài tệ.
+- Gây tai nạn có người bị thương rồi bỏ đi: 6 tháng đến 5 năm tù. Có người chết hoặc bị thương nặng: 1 đến 7 năm tù (Bộ luật Hình sự, điều 185-4).
+- Đưa tài khoản ngân hàng cho người khác dùng mà không có lý do chính đáng: cảnh sát cảnh cáo. Nếu nhận tiền, hoặc đưa từ 3 tài khoản: có thể tới 3 năm tù, phạt tới 1 triệu Đài tệ (Luật Phòng chống rửa tiền, điều 22).
+- Bị quỵt lương, bị ép làm: gọi đường dây 1955, có tiếng Việt.
+- Lương giờ tối thiểu 205 Đài tệ từ ngày 1/1/2027.
+- Chuyện quán rượu, karaoke: chỉ nói lỗi "làm không giấy phép". KHÔNG viết "cứ làm là bị trục xuất ngay".`,
+han:`- Làm thêm phải xin phép trước, chỉ làm đúng chỗ và đúng giờ được cho phép.
+- Karaoke, quán rượu có tiếp viên, giao hàng: du học sinh bị cấm làm, kể cả đã có giấy phép làm thêm.
+- Theo tiêu chuẩn Bộ Tư pháp Hàn Quốc công bố cuối tháng 10/2026: du học sinh làm giao hàng hoặc ngành giải trí về đêm, bị phát hiện một lần thì về nguyên tắc bị trục xuất hoặc có lệnh rời Hàn Quốc.
+- Làm việc ngoài phép: khung phạt tới 3 năm tù hoặc 30 triệu won.`}
+let nuoc='dai';const DEM={1:[28,32,210,240],1.5:[42,48,320,360],2:[56,64,430,480],3:[84,94,640,720]}
+const dsCD=()=>{$('dong').replaceChildren(...Object.keys(CD[nuoc]).map(k=>new Option(k,k)))}
+const datNuoc=k=>{nuoc=CD[k]?k:'dai';for(const b of $('nuoc').children)b.setAttribute('aria-pressed',b.dataset.k===nuoc);dsCD();luu()};for(const b of $('nuoc').children)b.onclick=()=>datNuoc(b.dataset.k)
+const TN=()=>nuoc==='dai'?'Đài Loan':'Hàn Quốc',LO=CT.loai();let DA=[]
+const de=()=>{const d=$('dong').value,m=CD[nuoc][d],y=$('y').value.trim();return `NƠI: người Việt đi du học ${TN()}\nCHỦ ĐỀ: ${m?d+' ('+m+')':'bạn tự chọn, ưu tiên chuyện nhiều người từng gặp nhưng ít ai dám kể'}${y?'\nÝ CỦA TÔI (bắt buộc dùng): '+y:''}${DA.length?'\nĐÃ LÀM RỒI, KHÔNG LẶP LẠI: '+DA.slice(0,25).join('; '):''}`}
+const RO=`RÕ CHUYỆN (quan trọng nhất, hơn cả gay cấn)
+Người xem đang lướt điện thoại, chỉ nghe MỘT lần. Không hiểu trong 5 giây là họ lướt.
+1. Ba câu đầu phải nói thẳng bằng lời: AI, đang làm GÌ, Ở ĐÂU, vì sao nguy hiểm.
+2. Mỗi người xuất hiện lần đầu, câu kể phải nói người đó là gì của người kể: "Hạnh, bạn cùng phòng của tôi".
+3. Mỗi đồ vật quan trọng phải nói rõ nó là gì và để làm gì ngay lần đầu: "thẻ ngân hàng của tôi", không nói trống không "thẻ", "phong bì".
+4. Việc sau xảy ra VÌ việc trước. Mỗi bước ngoặt có một câu nói rõ lý do.
+5. Đổi cảnh thì câu đầu tiên nói rõ lúc nào, đang làm gì. Cả phim chỉ quay ngược thời gian MỘT lần.
+6. Ngay sau cú lật phải có 1 đến 2 câu NÓI THẲNG SỰ THẬT: ai đã làm gì, để làm gì. Không để người xem tự đoán.
+7. Nói rõ kết cục của từng người chính: mất gì, bao nhiêu, bây giờ ra sao.
+8. Tối đa 4 người có tên, một chuyện duy nhất. Bỏ mọi chi tiết phụ dù hay.
+9. Câu nào nghe xong phải nghĩ mới hiểu thì viết lại cho thẳng.
+SAI: "Hạnh đang ngồi đè lên phong bì đựng thẻ của tôi." (Hạnh là ai, thẻ gì, sao phải đè?)
+ĐÚNG: "Bạn cùng phòng giật thẻ ngân hàng trên tay tôi." rồi "Tôi đang định đưa thẻ đó cho người yêu mượn."
+SAI: "Hai cái thìa rơi cùng một lúc." rồi chuyển cảnh.
+ĐÚNG: "Duy gửi cùng một đoạn ghi âm cho cả hai đứa tôi." rồi "Không có người yêu nào cả. Chỉ có kẻ lừa đảo đi gom thẻ ngân hàng."`
+const HON=`GAY CẤN
+1. Chuyện đời thường, người thường. Người xem phải nghĩ: "việc này xảy ra với mình được". Không tổng tài, không trùng hợp vô lý.
+2. Câu 1 là lúc nguy hiểm nhất, đang xảy ra, dưới 14 chữ. Không chào, không giới thiệu kênh. Sau 4 đến 6 câu mới quay ngược thời gian.
+3. Nhân vật chính sắp mất một thứ cụ thể, có thời hạn: tiền học, visa, lòng tin của mẹ.
+4. Lún từng bước, bước đầu rất nhỏ và hợp lý. Người xem hiểu vì sao nhân vật gật đầu.
+5. Người rủ rê nói ngọt, có lý, giống người thật.
+6. Cứ 4 đến 5 câu có một nguy hiểm mới, một tin mới hoặc một lời nói dối.
+7. Có một cuộc gọi hoặc tin nhắn với gia đình, trong đó nhân vật nói dối.
+8. Gần cuối có một cú lật, đã cài một chi tiết ở trước. Chi tiết đó phải được nhắc rõ ít nhất hai lần để người xem nhớ.
+9. Kết bằng một câu hỏi về MỘT quyết định cụ thể mà người xem vừa chứng kiến, ai trả lời cũng có lý.
+10. Người xem học được 2 điều có ích qua việc xảy ra. Cấm các câu: "bài học ở đây là", "hãy nhớ rằng", "đừng như tôi".`
+const VAN=`LỜI VĂN
+- Tiếng Việt đời thường miền Bắc, như kể cho bạn nghe lúc nửa đêm. Câu 5 đến 16 chữ, tối đa 22 chữ.
+- Mỗi câu một ý, một hình. Nói thẳng, dễ hiểu, không ẩn dụ. Được phép dùng câu rất đơn giản.
+- Không dùng dấu gạch ngang dài, không dùng dấu ba chấm quá một lần, không văn mẫu, không triết lý.
+- Lời thoại ngắn, nói đúng việc đang xảy ra.`
+const CAM=`GIỚI HẠN (để kênh không bị khóa và không hại ai)
+- Chuyện và người đều HƯ CẤU, dựa trên loại việc có thật. Không nêu tên người, quán, trường, trung tâm có thật. Không chép nguyên một vụ trên báo.
+- Không tả cảnh gợi dục, không chê bai con gái đi làm quán. Mọi nhân vật từ 20 tuổi trở lên.
+- Không máu me, không tự làm hại bản thân, không chỉ cách trốn luật hay cách lừa người.
+- Không nói xấu cả một dân tộc hay một vùng.`
+const luat=()=>`SỐ LIỆU ĐƯỢC PHÉP DÙNG (đã đối chiếu ngày 30/12/2026)
+${SO[nuoc]}
+Ngoài các dòng trên, muốn đưa thêm mức phạt, điều luật hay con số nào thì phải tra mạng ở trang chính thức. Không tra được thì bỏ, đừng đoán.`
+const DANG=()=>`CÁCH VIẾT ĐỂ MÁY DỰNG PHIM ĐỌC ĐƯỢC (sai một dấu là hỏng hình)
+Đầu kịch bản:
+TÊN: tên phim, 3 đến 6 chữ
+NGƯỜI KỂ: tên nhân vật kể chuyện, xưng "tôi"
+VAI: Tên = kiểu người; Tên khác = kiểu người   (khai đủ mọi người có tên, tối đa 4 người)\nThêm quan hệ trong ngoặc, máy sẽ hiện lên hình: Duy = chàng trai (người yêu trên mạng của Linh)
+Kiểu người có sẵn: ${LO.nguoi.join(', ')}. Cần khác thì tả: cô gái, tóc dài nâu, áo khoác đỏ.
+
+Đổi nơi thì viết một dòng: CẢNH: tên nơi, đêm   (hoặc: sáng, chiều). Mỗi phim 5 đến 9 cảnh.
+Nơi có sẵn: ${LO.noi.join(', ')}. CHỈ dùng các nơi này.
+
+Nhảy thời gian: THỜI GIAN: Ba tuần trước
+
+Lời kể, mỗi dòng một câu, sau dấu | là hình:
+KỂ: câu kể | hình
+Lời thoại:
+Tên (nét mặt, cử chỉ): lời nói
+Tên (nhắn tin): nội dung tin nhắn   (màn hình điện thoại tự hiện ra)
+Tên (tin nhắn thoại): lời trong đoạn ghi âm   (người đó KHÔNG có mặt trong phòng)
+
+HÌNH có thể là một trong các kiểu sau:
+Linh (sợ, run); Chị Hạnh (cười nhếch)      người đứng trong cảnh, tối đa 3 người có tên
+6 cô gái (sợ)                               đám đông không tên
+VÀO: Cảnh sát (nghiêm)                      người bước vào
+GỌI: Mẹ (cười); Linh (buồn)                 chia đôi màn hình, các câu thoại ngay sau đó vẫn ở cuộc gọi
+CHỮ: CẢNH SÁT!                              chữ to đập vào màn hình, tối đa 5 chữ, cả phim 2 đến 3 lần
+GIẤY: Tiêu đề; Mục = giá trị; Mục = giá trị   hóa đơn, thông báo, mức phạt
+ĐỒ: phong bì (chữ ngắn)                     một đồ vật phóng to: điện thoại, tiền, phong bì, vali, chìa khóa, tấm thẻ, xe máy, chai rượu, đồng hồ, lịch, bức ảnh
+TRỐNG                                       chỉ có nơi chốn, không người
+Nét mặt: ${LO.mat.join(', ')}, giật mình, buồn, lo
+Cử chỉ: ${LO.cu.join(', ')}
+Hiệu ứng, viết trong ngoặc vuông ở cuối dòng, cả phim 6 đến 10 lần: ${LO.hu.map(x=>'['+x+']').join(' ')}
+
+Cuối kịch bản:
+KẾT: câu hỏi cuối | Câu mời bình luận ngắn
+BÀI ĐĂNG:
+2 đến 3 câu gợi tò mò, không lộ cú lật, thêm 3 đến 5 hashtag
+KIỂM CHỨNG:
+mỗi dòng một mức phạt hoặc điều luật có trong phim, kèm nguồn`
+const NGAN=`ĐOẠN VÍ DỤ (chỉ học cách viết và cách chia hình, KHÔNG chép nội dung)
+CẢNH: Quán rượu, đêm
+KỂ: Tuần đầu, đúng là chỉ bưng nước. | Linh (bình thường, cầm khay)
+KỂ: Tuần ba, chị đẩy ly rượu sang. | Chị Hạnh (cười nhếch, đưa rượu); Linh (sợ)
+Linh (sợ): Chị ơi, em muốn nghỉ.
+Chị Hạnh (lạnh, khoanh tay): Nghỉ thì mất lương. Em chọn đi.
+CẢNH: Nhà vệ sinh, đêm
+KỂ: Đúng lúc đó, mẹ gọi. | GỌI: Mẹ (cười); Linh (buồn)
+Mẹ (cười): Làm tiệm bánh có mệt không con?
+Linh (khóc): Không mẹ ạ. Thơm lắm.`
+const lenh1=()=>`Bạn là người săn chuyện cho kênh TikTok kể chuyện du học sinh Việt. Hãy tìm 10 chuyện đời thường, có thật trong xã hội, gây tò mò mạnh.
+
+${de()}
+
+CÁCH LÀM
+- Nếu có tìm kiếm mạng: tìm tin trong 3 năm gần đây về du học sinh và người Việt ở ${TN()} (báo Việt, báo ${nuoc==='dai'?'Đài Loan':'Hàn Quốc'}, thông báo của cơ quan nhà nước), kèm link từng ý. Không tìm được mạng thì ghi rõ "chưa kiểm chứng", không bịa link.
+- Mỗi ý sửa thành chuyện hư cấu: đổi tên, đổi nơi, đổi tình tiết để không nhận ra người thật.
+- 10 ý phải khác nhau: tiền, việc làm, luật, bạn bè, tình cảm, gia đình, nhà trọ.
+
+${RO}\n\n${HON}
+
+${CAM}
+
+VIẾT MỖI Ý ĐÚNG 6 DÒNG:
+Số. Tên phim
+Câu mở đầu: đúng câu đầu tiên người xem nghe
+Chuyện: 2 câu
+Cú lật: 1 câu
+Người xem học được: 1 câu
+Nguồn: link, hoặc "chưa kiểm chứng"
+
+Cuối cùng chấm điểm tò mò từng ý trên 10, chỉ ra 3 ý mạnh nhất và lý do. Rồi hỏi tôi chọn số nào.`
+const lenh2=()=>{const[a,b,c,d]=DEM[$('dai').value];return `Bạn là biên kịch phim ngắn TikTok chuyên chuyện có thật trong xã hội. Hãy viết MỘT kịch bản hoàn chỉnh. Nếu ở trên tôi đã chọn một ý trong danh sách thì viết đúng ý đó.
+
+${de()}
+ĐỘ DÀI: ${a} đến ${b} câu (tính cả KỂ và lời thoại), tổng ${c} đến ${d} chữ. Khoảng một phần ba là lời thoại và tin nhắn.
+
+${RO}\n\n${HON}
+
+${VAN}
+
+${luat()}
+
+${CAM}
+
+${DANG()}
+
+${NGAN}
+
+TRƯỚC KHI ĐƯA RA, tự làm trong đầu, không viết ra:
+- Nghĩ 5 câu mở đầu, giữ câu vừa dễ hiểu ngay vừa khiến người lạ dừng tay.
+- Đọc kịch bản như một bác 50 tuổi chỉ nghe một lần, không nhìn hình. Bác phải kể lại được chuyện trong 3 câu. Chỗ nào bác hỏi "ai đấy?", "cái gì đấy?", "sao lại thế?" thì viết lại.
+- Đọc lại từng câu. Bỏ câu nào mà chuyện vẫn hiểu được thì bỏ thật.
+- Kiểm tra cú lật có chi tiết cài trước, số liệu nằm trong danh sách được phép, mọi người đều đã khai ở VAI, mọi nơi đều có sẵn.
+
+ĐƯA RA một khối mã duy nhất. Năm dòng đầu là tóm tắt cho tôi đọc nhanh, mỗi dòng bắt đầu bằng dấu #:
+# Ai: 
+# Muốn gì: 
+# Đã làm gì: 
+# Sự thật (cú lật): 
+# Kết cục: 
+Sau đó là kịch bản. Không giải thích gì thêm.`}
+const lenh3=()=>`Kịch bản vừa rồi xem xong chưa hiểu hoặc còn nhạt. Hãy sửa lại.
+
+BƯỚC 1. Đóng vai người lướt TikTok, chỉ nghe một lần. Viết ngắn gọn:
+- Kể lại chuyện trong 3 câu. Chỗ nào không kể được là chỗ khó hiểu.
+- Liệt kê mọi câu khiến người nghe hỏi "ai đấy?", "cái gì đấy?", "sao lại thế?".
+- Người xem sẽ lướt đi ở câu nào, vì sao.
+BƯỚC 2. Viết lại cả kịch bản:
+- Sửa hết các câu khó hiểu ở bước 1 bằng câu nói thẳng.
+- Ba câu đầu nói rõ ai, làm gì, vì sao nguy hiểm.
+- Ngay sau cú lật có câu nói thẳng sự thật: ai đã làm gì, để làm gì.
+- Bỏ chi tiết phụ, bỏ ẩn dụ, bỏ câu giảng đạo lý. Thêm một nguy hiểm hoặc một lựa chọn khó nếu còn nhạt.
+- Giữ đúng số liệu và đúng cách viết cho máy như lệnh trước (KỂ: câu | hình, Tên (nét mặt): lời, CẢNH, KẾT, BÀI ĐĂNG, KIỂM CHỨNG).
+Bản mới đặt trong một khối mã.`
+const chep=async(s,b)=>{let ok=1;try{await navigator.clipboard.writeText(s)}catch{const t=el('textarea');t.value=s;document.body.append(t);t.select();ok=document.execCommand('copy');t.remove()}noi(ok?'Đã chép. Dán vào ChatGPT.':'Chưa chép được, hãy thử lại.')}
+$('l1').onclick=()=>chep(lenh1());$('l2').onclick=()=>chep(lenh2());$('l3').onclick=()=>chep(lenh3());window.LENH={lenh1,lenh2,lenh3}
+// ================= KỊCH BẢN =================
+CT.datNen(k=>'/dt/nen/'+k+'.webp');CT.datNhe(1);const G=$('c').getContext('2d');let KB=null,TL=null,tt=0,lan=0,dang=false
+const ph=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0')
+const luu=()=>{try{localStorage.setItem('dtweb',JSON.stringify({nuoc,dong:$('dong').value,y:$('y').value,dai:$('dai').value,kb:$('kb').value,nhac:$('nhac').value}))}catch{}}
+const ve=()=>{if(!TL)return;try{CT.ve(G,tt)}catch(e){console.error(e)}$('thanh').value=tt/TL.T*1000;$('g1').textContent=ph(tt);$('g2').textContent=ph(TL.T)}
+const chuaXem=()=>!!(KB&&KB.loi.length&&KB.chung.length&&!$('kc').querySelector('input')?.checked)
+const nutGo=()=>{$('go').disabled=dang||!KB||!KB.loi.length;$('go').textContent=dang?'Đang dựng một phim':chuaXem()?'Xem lại số liệu rồi mới dựng':'Dựng phim'}
+async function doclai(){const L=++lan,s=$('kb').value;luu();if(!s.trim()){KB=TL=null;$('dem').textContent='';$('bao').replaceChildren();$('kc').hidden=true;$('suabao').hidden=true;nutGo();return}
+ let k;try{k=CT.doc(s)}catch(e){noi('Kịch bản có chỗ máy không đọc được');console.error(e);return}await CT.nap(k).catch(()=>noi('Chưa tải được hình nền, kiểm tra mạng'));if(L!==lan)return;const cu=KB&&KB.chung.join();KB=k;TL=k.loi.length?CT.dung(k,k.loi.map(l=>Math.max(.7,l.loi.split(/\s+/).length/5)),Array(30000).fill(.5)):null
+ $('dem').textContent=k.loi.length?`${k.loi.length} câu, ${k.canh.length} cảnh, dài khoảng ${ph(TL.T)}`:'Chưa có câu nào máy đọc được';$('bao').replaceChildren(...k.bao.slice(0,12).map(b=>el('li','',b)));$('suabao').hidden=!k.bao.length
+ const K=$('kc');K.hidden=!k.chung.length;if(k.chung.length&&cu!==k.chung.join()){K.replaceChildren(el('b','','Số liệu trong phim, xem lại trước khi dựng'));const u=el('ul');k.chung.forEach(c=>u.append(el('li','',c)));const l=el('label'),i=el('input');i.type='checkbox';i.onchange=nutGo;l.append(i,'Tôi đã xem, các số này đúng');K.append(u,l)}
+ tt=TL?Math.min(tt,TL.T-.1):0;ve();nutGo()}
+let hen;$('kb').oninput=()=>{clearTimeout(hen);hen=setTimeout(doclai,500)};for(const i of['y','dai','dong','nhac'])$(i).onchange=luu
+$('dan').onclick=async()=>{try{const s=await navigator.clipboard.readText();if(!s.trim())throw 0;$('kb').value=s;tt=0;await doclai();noi('Đã dán')}catch{$('kb').focus();noi('Chạm giữ vào ô rồi chọn Dán')}}
+$('xoa').onclick=()=>{if(!$('kb').value.trim()||confirm('Xóa hết kịch bản?')){$('kb').value='';doclai()}};const layMau=async()=>{$('kb').value=await(await fetch('/dt/mau.txt')).text();tt=0;await doclai()};$('mau').onclick=()=>{if(!$('kb').value.trim()||confirm('Thay kịch bản đang có bằng kịch bản mẫu?'))layMau()}
+$('suabao').onclick=()=>chep('Máy dựng phim báo các lỗi sau trong kịch bản. Hãy sửa đúng các chỗ này, giữ nguyên phần còn lại, rồi đưa lại cả kịch bản trong một khối mã:\n'+KB.bao.join('\n'))
+$('sang3').onclick=()=>sang(3);$('thanh').oninput=()=>{dung_();if(TL){tt=$('thanh').value/1000*TL.T;ve()}}
+$('khungxem').onclick=()=>{if(!TL)return;if(chay){dung_();return}if(tt>TL.T-.2)tt=0;const me=chay=performance.now(),t0=me-tt*1000;$('play').hidden=true;const b=()=>{if(chay!==me)return;tt=(performance.now()-t0)/1000;if(tt>=TL.T){tt=TL.T-.05;ve();dung_();return}ve();requestAnimationFrame(b)};b()}
+// ================= DỰNG =================
+let hent;const viec=(a,b,k)=>{$('viec').hidden=!a;$('viect').textContent=a||'';$('viecs').textContent=b||'';$('viec').querySelector('i').hidden=!!k}
+$('go').onclick=async()=>{if(!KB)return;if(chuaXem()){sang(2);$('kc').scrollIntoView({block:'center'});return}$('go').disabled=true;try{const{id}=await api('/api/dt/tao',{script:$('kb').value,nhac:$('nhac').value});localStorage.setItem('dtjob',id);noi('Đã gửi, máy đang dựng');sang(4);theo(id)}catch(e){noi(e.message);nutGo()}}
+async function theo(id){clearTimeout(hent);dang=true;nutGo();try{const s=await api('/api/dt/trangthai/'+id);if(s.state==='xong'||s.state==='loi'){localStorage.removeItem('dtjob');dang=false;nutGo();if(s.state==='xong'){viec();noi('Phim đã xong');dsphim()}else viec('Phim chưa dựng được',s.error,1);return}viec('Đang dựng phim','Thường xong sau 5 đến 10 phút. Bạn tắt trang cũng được.')}catch(e){viec('Đang dựng phim','Mạng chập chờn, đang thử lại.')}hent=setTimeout(()=>theo(id),8000)}
+const PLAY='<svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg>'
+const xemTo=u=>{const o=el('div','xemto'),b=el('button','','Đóng'),v=el('video');v.src=u;v.controls=v.autoplay=v.playsInline=true;b.onclick=()=>{v.pause();o.remove()};o.append(b,v);document.body.append(o)}
+async function dsphim(){try{if(!window.dsUrl)await new Promise(r=>addEventListener('DOMContentLoaded',r,{once:true}));const{items,an}=await api(window.dsUrl('/api/dt/ds')),D=$('ds');DA=items.map(i=>i.title);window.nutCu(D,an,dsphim);D.replaceChildren();if(!items.length)D.innerHTML='<p>Chưa có phim nào trong 2 ngày gần đây. Phim dựng xong sẽ nằm ở đây.</p>'
+ for(const i of items){const r=el('div','phim'),g='/dt/v/'+i.id,b=el('button','bia');b.setAttribute('aria-label','Xem '+i.title);const m=new Image();m.loading='lazy';m.alt='';m.src=g+'/bia';b.append(m);b.insertAdjacentHTML('beforeend',PLAY);b.onclick=()=>xemTo(g)
+ const t=el('div');t.append(el('h4','',i.title),el('small','',ph(i.seconds)+(i.at?' · '+new Date(i.at).toLocaleDateString('vi-VN'):'')));const h=el('div','hang'),a=el('a','nut chinh','Lưu vào máy');a.href=g+'/tai';h.append(a);t.append(h);if(i.cau_mat_tieng.length){const q=el('p','','Câu bị mất tiếng, cần dựng lại: '+i.cau_mat_tieng.join(' / '));q.style.cssText='color:#b3131f;font-weight:600';t.append(q)}
+ const d=el('details');d.append(el('summary','','Thêm'));if(i.bai){const q=el('div','baichu',i.bai),c=el('button','nho','Chép bài đăng');c.onclick=()=>chep(i.bai);d.append(q,c)}const cr=i.doc_chua_ro.filter(x=>!i.cau_mat_tieng.includes(x));if(cr.length)d.append(el('p','','Nên nghe lại: '+cr.join(' / ')));const h2=el('div','hang'),N=(n,f)=>{const x=el('button','',n);x.onclick=f;h2.append(x)}
+ N('Lưu ảnh bìa',()=>luuVeMay(g+'/bia'));N('Mở kịch bản',()=>{if(!$('kb').value.trim()||confirm('Thay kịch bản đang có?')){$('kb').value=i.script;tt=0;doclai();sang(2)}});N('Xóa phim',async()=>{if(confirm('Xóa phim '+i.title+'? Không lấy lại được.')){await api('/api/dt/xoa',{id:i.id});dsphim()}});d.append(h2);t.append(d);r.append(b,t);D.append(r)}}catch(e){$('ds').textContent=e.message}}
+;(async()=>{let s={};try{s=JSON.parse(localStorage.getItem('dtweb')||'{}')}catch{}nuoc=CD[s.nuoc]?s.nuoc:'dai';for(const b of $('nuoc').children)b.setAttribute('aria-pressed',b.dataset.k===nuoc);dsCD();for(const k of['dong','y','dai','nhac'])if(s[k])$(k).value=s[k];if(!$('dong').value)$('dong').selectedIndex=0;if(!$('dai').value)$('dai').value=1.5
+ dsphim();const j=localStorage.getItem('dtjob');if(j)theo(j);if(s.kb&&!/^TÊN: Cầu thang thoát hiểm\n/.test(s.kb)){$('kb').value=s.kb;await doclai()}else{await doclai();G.fillStyle='#17130f';G.fillRect(0,0,1080,1920);$('dem').textContent='Chưa có kịch bản. Dán kịch bản vào ô trên.'}})().catch(e=>noi(e.message))
+})()
+</script></html>

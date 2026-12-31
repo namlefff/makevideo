@@ -1,0 +1,74 @@
+# Ai: Linh, du học sinh ở Đài Loan, và Hạnh, bạn cùng phòng
+# Muốn gì: Linh muốn giúp người yêu quen trên mạng
+# Đã làm gì: định đưa thẻ ngân hàng cho anh ta mượn
+# Sự thật: anh ta yêu cả hai cô cùng lúc để gom thẻ ngân hàng
+# Kết cục: Hạnh đã đưa thẻ nên bị khóa tài khoản, Linh thoát nhưng không dám nói với mẹ
+TÊN: Người yêu của bạn cùng phòng
+NGƯỜI KỂ: Linh
+VAI: Linh = du học sinh nữ; Hạnh = bạn cùng phòng nữ (bạn cùng phòng của Linh); Duy = chàng trai (người yêu quen trên mạng); Mẹ = mẹ (mẹ của Linh); Cảnh sát = cảnh sát nữ
+
+CẢNH: Ký túc xá, đêm
+KỂ: Bạn cùng phòng giật thẻ ngân hàng trên tay tôi. | Hạnh (giận, đưa tay); Linh (hoảng) [rung]
+KỂ: Tôi đang định đưa thẻ đó cho người yêu mượn. | ĐỒ: tấm thẻ (THẺ NGÂN HÀNG)
+KỂ: Người đến lấy thẻ đang gõ cửa phòng. | TRỐNG [gõ cửa]
+Linh (giận, chỉ tay): Trả đây! Thẻ của tao mà!
+Hạnh (khóc): Mày đưa là mày mất hết!
+KỂ: Lúc ấy, tôi tưởng nó ghen với tôi. | Linh (giận, khoanh tay)
+
+THỜI GIAN: Hai tháng trước
+KỂ: Tôi là Linh, du học sinh ở Đài Loan. Tôi ở chung phòng với Hạnh. | Hạnh (cười); Linh (cười)
+KỂ: Tôi quen Duy trong một nhóm người Việt trên mạng. | Linh (cười, cầm điện thoại)
+Duy (nhắn tin): Em mới sang Đài à? Cần gì cứ hỏi anh nhé.
+KỂ: Duy bảo anh làm ở Cao Hùng, xa lắm, chưa gặp tôi được. | Linh (buồn, cầm điện thoại)
+KỂ: Nhưng đêm nào anh cũng gửi cho tôi một tin nhắn thoại. | Linh (cười, cầm điện thoại)
+Duy (tin nhắn thoại): Ngủ đi em, anh rửa nốt đống bát đã.
+KỂ: Cuối đoạn ấy có tiếng cái thìa rơi. Tôi nghe đi nghe lại. | Linh (cười, che miệng)
+
+CẢNH: Phòng khách, đêm
+KỂ: Tôi khoe với mẹ ở quê là tôi có người yêu. | GỌI: Mẹ (cười); Linh (cười)
+Mẹ (cười): Hai đứa gặp nhau ngoài đời chưa?
+Linh (cười): Rồi mẹ ạ. Tuần nào anh ấy cũng sang.
+KỂ: Tôi nói dối, vì tôi sợ mẹ lo. | Linh (buồn, cúi đầu)
+
+CẢNH: Cửa hàng tiện lợi, đêm
+KỂ: Rồi một hôm, Duy nhờ tôi một việc. | Linh (bình thường, cầm điện thoại)
+Duy (nhắn tin): Thẻ ngân hàng của anh bị khóa. Em cho anh mượn thẻ để nhận lương nhé?
+Linh (nhắn tin): Để em hỏi ngân hàng đã.
+Duy (nhắn tin): Em không tin anh à?
+KỂ: Tôi thấy có lỗi, nên bỏ thẻ ngân hàng vào phong bì cho anh. | ĐỒ: phong bì (THẺ CHO ANH DUY)
+KỂ: Duy hẹn bạn anh tối nay đến phòng tôi lấy. | Linh (lo)
+
+CẢNH: Ký túc xá, đêm
+KỂ: Tối đó Hạnh đi làm về, nhìn thấy tên Duy trên phong bì. | VÀO: Hạnh (giật mình)
+KỂ: Mặt nó tái đi. Nó giật luôn thẻ của tôi. | Hạnh (hoảng, đưa tay); Linh (hoảng) [rung]
+KỂ: Rồi nó mở điện thoại của nó, bật một tin nhắn thoại. | Hạnh (khóc, cầm điện thoại)
+Duy (tin nhắn thoại): Ngủ đi em, anh rửa nốt đống bát đã.
+KỂ: Vẫn câu ấy. Vẫn tiếng cái thìa rơi ấy. | Linh (sốc, che miệng) [tim đập]
+KỂ: Duy gửi cùng một đoạn ghi âm cho cả hai đứa tôi. | CHỮ: CÙNG MỘT NGƯỜI YÊU [im lặng]
+
+CẢNH: Con hẻm, đêm
+KỂ: Không có người yêu nào cả. | Duy (cười nhếch) [tối]
+KỂ: Hắn là kẻ lừa đảo, giả vờ yêu để gom thẻ ngân hàng của du học sinh. | Duy (cười nhếch, cầm điện thoại)
+
+CẢNH: Ký túc xá, đêm
+Hạnh (khóc, cúi đầu): Tao đưa thẻ cho hắn từ tuần trước rồi.
+
+CẢNH: Đồn cảnh sát, đêm
+KỂ: Hắn đã dùng thẻ của Hạnh để nhận tiền lừa của người khác. | Hạnh (khóc); Cảnh sát (nghiêm)
+Cảnh sát (nghiêm): Thẻ đứng tên em, nên em phải giải thích.
+KỂ: Ở Đài Loan, đưa thẻ ngân hàng cho người lạ dùng là có thể bị xử lý. | GIẤY: Cho người khác dùng tài khoản; Không có lý do chính đáng = Bị cảnh cáo; Cho mượn để lấy tiền = Tới 3 năm tù
+KỂ: Tài khoản của Hạnh bị khóa, có cả tiền học trong đó. | Hạnh (khóc, cúi đầu)
+KỂ: Còn tôi thoát được, chỉ vì nó giật thẻ kịp. | Hạnh (buồn); Linh (khóc)
+
+CẢNH: Ký túc xá, đêm
+KỂ: Đêm ấy, mẹ nhắn tin cho tôi. | Linh (buồn, cầm điện thoại)
+Mẹ (nhắn tin): Bố vừa sửa xong cái phòng cưới cho hai đứa đấy.
+KỂ: Tôi cầm điện thoại, không biết trả lời thế nào. | Linh (khóc, cầm điện thoại)
+KẾT: Linh nên kể thật với mẹ, hay chỉ bảo là đã chia tay? | Bạn chọn cách nào?
+
+BÀI ĐĂNG:
+Con bạn cùng phòng giật thẻ ngân hàng trên tay tôi. Tôi tưởng nó ghen, cho đến khi nó bật một tin nhắn thoại.
+#duhocdailoan #duhocsinh #chuyenduhoc #canhgiacluadao
+
+KIỂM CHỨNG:
+Đưa tài khoản cho người khác dùng không có lý do chính đáng bị cảnh cáo, nhận tiền để cho mượn có thể tới 3 năm tù: Luật Phòng chống rửa tiền Đài Loan, điều 22

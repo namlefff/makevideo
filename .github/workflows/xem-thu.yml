@@ -1,0 +1,51 @@
+name: Xem thu anime
+# Vẽ mỗi góc quay một hình trên máy chủ, cho máy tính yếu không tự vẽ 3D được. Kết quả: một tấm ảnh ghép, tự xoá sau 1 ngày.
+run-name: "axt ${{ inputs.job_id }}"
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "Mã"
+        required: true
+      job:
+        description: "Nội dung (JSON: script, che)"
+        required: true
+permissions:
+  contents: write
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  GIT_HTTP_LOW_SPEED_TIME: 20
+jobs:
+  ve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - id: may
+        run: echo "ban=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Nho goi cai san
+        uses: actions/cache@v4
+        timeout-minutes: 3
+        with:
+          path: ~/deb
+          key: am-deb-${{ steps.may.outputs.ban }}-v1
+      - name: Cai bo ve
+        run: |
+          bash .github/cai_goi.sh
+          for i in 1 2 3; do timeout 90 pip install -q numpy playwright --break-system-packages && break; done
+      - name: Ve
+        env:
+          JOB: ${{ inputs.job }}
+        run: |
+          printf '%s' "$JOB" > job.json
+          for v in egl vulkan egl; do BO_VE=$v timeout 200 python3 -u anime/lam_phim.py --xem job.json out && break; pkill -9 -f chrom || true; done
+      - name: Dua len
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_ID: ${{ inputs.job_id }}
+        run: |
+          mkdir -p out; [ -f out/info.json ] || echo '{"ok": false, "error": "Máy chủ chưa vẽ được, hãy bấm lại."}' > out/info.json
+          gh release create "axt-$JOB_ID" out/info.json $(ls out/xem.jpg 2>/dev/null) --title "axt-$JOB_ID" --notes-file out/info.json --prerelease
+          # dọn ảnh xem thử cũ hơn 1 ngày
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.tag_name | startswith("axt-")) | select((.created_at | fromdateiso8601) < (now - 86400)) | .tag_name' | while read t; do gh release delete "$t" --yes --cleanup-tag || true; done
