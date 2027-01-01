@@ -98,7 +98,7 @@ def tach_dau(s):
         else: d['ten' if m[1].upper() == 'TÊN' else 'nhan'] = m[2].strip()
     return d, '\n'.join(con).strip()
 _LOAI = 'nam|nu|be_trai|be_gai|ong (ông lão, ông Bụt)|ba (bà lão)|gian (kẻ gian xảo, lừa lọc)|di_ghe (dì ghẻ, mụ độc ác)|du (yêu quái, chằn tinh, thú dữ như hổ, sói)'
-_TRANH = f'''- "nhan_vat": mọi nhân vật xuất hiện trong tranh, [{{"ten": tên trong truyện, "loai": một trong {_LOAI}, "ta": tả ngoại hình bằng TIẾNG ANH, 12-25 từ: loài/tuổi, màu, trang phục cố định, nét riêng để phân biệt}}].
+_TRANH = f'''- "nhan_vat": mọi nhân vật xuất hiện trong tranh, [{{"ten": tên trong truyện, "loai": một trong {_LOAI}, "ta": tả ngoại hình bằng TIẾNG ANH, 12-25 từ: loài/tuổi, màu, trang phục mặc SUỐT truyện, nét riêng để phân biệt. Thứ chỉ mang trong một lúc (cải trang, đội mũ của người khác, cầm đồ vật, vẻ mặt) thì KHÔNG ghi ở đây, chỉ ghi vào "tranh" của đúng cảnh đó}}].
 - Mỗi cảnh có "tranh": tả MỘT khoảnh khắc bằng TIẾNG ANH, 25-50 từ, nói rõ nơi chốn, ai làm gì, đứng ở đâu; "co": danh sách "ten" (chép y nguyên trong nhan_vat) của ĐÚNG những nhân vật nhìn thấy trong tranh; và "so": số lượng chính xác bằng TIẾNG ANH, ví dụ "exactly one wolf and two pigs". Tối đa 4 nhân vật mỗi tranh; ai không cần cho khoảnh khắc đó thì không đưa vào. Mỗi nhân vật trong nhan_vat là MỘT cá thể, không gộp nhóm. Không có gì đáng sợ, không máu me.'''
 def cat_cau(s, dai=28):
     """Lời truyện -> [(người nói hoặc '', câu)], mỗi câu vừa một lượt phụ đề, không mất chữ nào."""

@@ -79,7 +79,7 @@ def giua(d, y, s, f, c): d.text((W / 2, y), s, font=f, fill=c, anchor='mm')
 def icon(n, r):
     ic = Image.open(os.path.join(HERE, 'icon.png')).convert('RGBA').resize((n, n), Image.LANCZOS); m = Image.new('L', (n * 4, n * 4)); ImageDraw.Draw(m).rounded_rectangle([0, 0, n * 4 - 1, n * 4 - 1], r * 4, fill=255); ic.putalpha(m.resize((n, n), Image.LANCZOS)); return ic
 def dau(ten, nhan):
-    o = Image.new('RGBA', (W, 260)); d = ImageDraw.Draw(o); f = F(30, 700); w = f.getlength(nhan); d.rounded_rectangle([W / 2 - w / 2 - 30, 92, W / 2 + w / 2 + 30, 148], 28, fill=VANG); giua(d, 119, nhan, f, (38, 34, 24))
+    o = Image.new('RGBA', (W, 300)); d = ImageDraw.Draw(o); f = F(30, 700); w = f.getlength(nhan); d.rounded_rectangle([W / 2 - w / 2 - 30, 92, W / 2 + w / 2 + 30, 148], 28, fill=VANG); giua(d, 119, nhan, f, (38, 34, 24))
     n = 84
     while n > 40 and G(n).getlength(ten) > W - 120: n -= 2
     giua(d, 214, ten, G(n), KEM); return o
