@@ -23,6 +23,7 @@ def khoa():
     if not k: raise RuntimeError('Chưa có khoá SENSENOVA_API_KEY trong mục Secrets của GitHub.')
     return k
 _nghi = {}; _khoa = threading.Lock(); _luot = [0]      # khoá -> (nghỉ tới lúc nào, vì sao)
+class BiLoc(RuntimeError): pass      # bộ lọc nội dung của SenseNova, đôi khi chặn nhầm truyện thiếu nhi
 def _chon():
     """Khoá kế tiếp còn dùng được, chia đều các khoá. Không còn khoá nào thì trả về (None, số giây chờ)."""
     with _khoa:
@@ -55,6 +56,7 @@ def goi(duong, than, cho=150, luot=6):
         except Exception as e: loi = type(e).__name__ + ' ' + str(e)[:120]
         lan += 1; log(f'  SenseNova chưa trả lời ({duong}, lần {lan}/{luot}): {loi[:120]}')
         if lan < luot: time.sleep(min(60, 5 * 2 ** (lan - 1)))
+    if 'security reasons' in loi: raise BiLoc('SenseNova từ chối vẽ vì bộ lọc nội dung')
     raise RuntimeError('SenseNova: ' + loi)
 def hoi(chu, anh=None, dai=8000, **them):
     nd = [{'type': 'text', 'text': chu}] + ([{'type': 'image_url', 'image_url': {'url': anh}}] if anh else [])
@@ -180,6 +182,16 @@ def soan(script, gon):
 def ve(mau, lenh, ra):
     d = goi('/images/edits' if mau else '/images/generations', dict(model=VE, **({'images': [{'image_url': m} for m in mau]} if mau else {'n': 1}), prompt=lenh, size='1024x1152', output_format='png', response_format='b64_json', watermark=False, prompt_extend=False), cho=75)
     open(ra, 'wb').write(base64.b64decode(d['data'][0]['b64_json']))
+def ve_ben(mau, lenh, ta, ra):
+    """Vẽ với lời tả đặt vào chỗ {TA}. Bị bộ lọc chặn nhầm thì thử lại một lần, rồi nhờ AI tả lại nhẹ nhàng hơn."""
+    for lan in range(4):
+        try: return ve(mau, lenh.replace('{TA}', ta), ra)
+        except BiLoc:
+            log(f'  bộ lọc ảnh chặn, lần {lan + 1}/4: {ta[:120]}')
+            if lan == 3: raise
+            if lan:
+                try: ta = str(hoi('Rewrite this picture description for a gentle picture book for toddlers. Keep the same characters, clothes, colours and action, but use plain, calm, friendly words; everyone is fully dressed and safe, tools are only carried. Answer as JSON {"ta": "..."}. Description: ' + ta).get('ta') or ta)
+                except Exception as e: log('  chưa tả lại được:', type(e).__name__)
 def soat(p, c, co, vang):
     """Máy nhìn lại tranh. Trả về (số chỗ sai hoặc None nếu không soát được, lời tả chỗ sai)"""
     try:
@@ -203,15 +215,16 @@ def ve_het(kb, tam, kieu='mau_nuoc'):
     can = [n for n in NV if any(n in c['co'] for c in kb['canh'])]
     def mau(n):
         ra = os.path.join(tam, f'nv{can.index(n)}.png')
-        ve(goc, ('Use ONLY the painting style, colours and light of the reference picture; do not copy its characters, houses or scene. ' if goc else '') + f'{net} Character sheet: exactly ONE single character, alone, full body, standing, centred, on a plain empty dark teal background with nothing else. The character: {NV[n]}', ra); return du_lieu(ra)
-    with ThreadPoolExecutor(4) as x: REF = dict(zip(can, x.map(mau, can)))
-    log('Đã vẽ mẫu', len(can), 'nhân vật')
+        try: ve_ben(goc, ('Use ONLY the painting style, colours and light of the reference picture; do not copy its characters, houses or scene. ' if goc else '') + f'{net} Character sheet: exactly ONE single character, alone, full body, standing, centred, on a plain empty dark teal background with nothing else. The character: ' + '{TA}', NV[n], ra); return du_lieu(ra)
+        except BiLoc: return None      # không có tranh mẫu thì các cảnh vẽ theo lời tả
+    with ThreadPoolExecutor(4) as x: REF = {n: m for n, m in zip(can, x.map(mau, can)) if m}
+    log('Đã vẽ mẫu', len(REF), 'trên', len(can), 'nhân vật')
     def mot(i):
-        c = kb['canh'][i]; ra = os.path.join(tam, f't{i:02d}.png'); co = c['co'][:4]; vang = '; '.join(NV[n] for n in NV if n not in c['co']); ta = '; '.join(NV[n] for n in co) or 'as described in the scene'; sua = ''; tot = None
+        c = kb['canh'][i]; ra = os.path.join(tam, f't{i:02d}.png'); co = c['co'][:4]; vang = '; '.join(NV[n] for n in NV if n not in c['co']); ta = '; '.join(NV[n] for n in co) or 'as described in the scene'; coref = [REF[n] for n in co if n in REF]; sua = ''; tot = None
         for lan in range(3):
             thu = os.path.join(tam, f't{i:02d}_{lan}.png')
-            ve([REF[n] for n in co] or goc, (f'The {len(co)} reference picture(s) each show one character; keep exactly these designs, clothes and art style. ' if co else 'Use only the painting style of the reference picture, not its characters. ' if goc else '') +
-               f'Paint one new storybook scene with a full detailed background. {net} Scene: {c["tranh"]} Characters in the picture: {ta}. Total: {c["so"]}. Each of them appears once; nobody else anywhere, no one in the background or in windows unless the scene says so.{sua}', thu)
+            ve_ben(coref or goc, (f'The {len(coref)} reference picture(s) each show one character; keep exactly these designs, clothes and art style. ' if coref else 'Use only the painting style of the reference picture, not its characters. ' if goc else '') +
+               f'Paint one new storybook scene with a full detailed background. {net} Scene: ' + '{TA}' + f' Characters in the picture: {ta}. Total: {c["so"]}. Each of them appears once; nobody else anywhere, no one in the background or in windows unless the scene says so.{sua}', c['tranh'], thu)
             sai, loi = soat(thu, c, ta, vang); log(f'  tranh {i + 1} lần {lan + 1}:', 'đúng' if sai == 0 else 'chưa soát được' if sai is None else 'sai ' + loi[:140])
             diem = 1.5 if sai is None else sai
             if tot is None or diem < tot: tot = diem; os.replace(thu, ra)      # giữ bản ít lỗi nhất
