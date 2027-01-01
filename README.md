@@ -14,7 +14,7 @@ Trang này dành cho người muốn **tự dựng một bản cho mình**, ho�
 |---|---|---|
 | **Anime** | Phim vẽ kiểu anime: một người kể, nhiều vai nói chuyện, truyện cổ tích. Cảnh và nhân vật vẽ hoàn toàn bằng code | `anime/` |
 | **Kịch tính** | Phim ngắn nhiều tập kiểu tổng tài, trọng sinh | `tong_tai/` |
-| **Cổ tích** | Tranh kể chuyện cho bé: dán link truyện nhacotich.com hoặc dán chữ, AI vẽ từng cảnh, chọn được 8 kiểu tranh, mỗi nhân vật một giọng, cuối phim mời tải ứng dụng | `co_tich/` |
+| **Cổ tích** | Tranh kể chuyện cho bé: dán link truyện nhacotich.com hoặc dán chữ, AI vẽ từng cảnh, chọn được 8 kiểu tranh, tự xếp lịch đăng lên kênh qua Tovid (secret `TOVID_API`), mỗi nhân vật một giọng, cuối phim mời tải ứng dụng | `co_tich/` |
 | **Kể chuyện** | Phim người que, phim nền tranh | `ke_chuyen/` |
 | **Vẽ tay** | Bàn tay vẽ từng nét lên bảng, hợp video kiến thức | `engine/` |
 | **Phim hay** | Phim hoạt hình 2D nền tranh | kho riêng [Phim-hay](https://github.com/kenhgt247/Phim-hay) |

@@ -72,6 +72,13 @@ jobs:
           (IFS='|'; for k in $SENSENOVA_API_KEY; do [ -n "$k" ] && echo "::add-mask::$k"; done)
           printf '%s' "$JOB" > job.json
           ~/venv/bin/python -u co_tich/lam_phim.py job.json out
+      - name: Xep lich dang len kenh
+        if: fromJSON(inputs.job).dang == true
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          TOVID_API: ${{ secrets.TOVID_API }}
+        run: python3 -u co_tich/dang.py out
       - name: Dua phim len
         if: always()
         env:

@@ -561,7 +561,7 @@ export default {
         if (script.trim().length < 40) return err('Truyện quá ngắn.');
         if (script.length > 9000) return err('Truyện quá dài (tối đa 9000 ký tự). Hãy chia thành nhiều phần.');
         const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-        const job = JSON.stringify({ id, script, gon: d.gon !== false, kieu: String(d.kieu || 'mau_nuoc').replace(/[^a-z_]/g, '').slice(0, 20), giong_ke: String(d.giong_ke || '').slice(0, 30), nhac: String(d.nhac || '').replace(/[^a-z0-9_]/g, '').slice(0, 50), nhac_vol: 50 });
+        const job = JSON.stringify({ id, script, gon: d.gon !== false, kieu: String(d.kieu || 'mau_nuoc').replace(/[^a-z_]/g, '').slice(0, 20), giong_ke: String(d.giong_ke || '').slice(0, 30), nhac: String(d.nhac || '').replace(/[^a-z0-9_]/g, '').slice(0, 50), nhac_vol: 50, dang: d.dang === true });
         const r = await gh(env, `/actions/workflows/${CT_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
         return json({ ok: true, id });
@@ -570,7 +570,14 @@ export default {
       if (ct) return json(await status(env, ct[1], 'ct', CT_WF));
       ct = p.match(/^\/ct\/v\/([a-z0-9]+)(?:\/(tai|bia))?$/);
       if (ct) return videoProxy(req, env, ct[1], ct[2] === 'tai' ? '1' : ct[2] || '', 'ct');
-      if (p === '/api/ct/ds') return json(await dsPhim(env, new URL(req.url), 'ct-', i => ({ tranh_can_xem: i.tranh_can_xem || [], giong_du_phong: !!i.giong_du_phong, kieu: i.kieu || 'mau_nuoc', doc_chua_ro: i.doc_chua_ro || [], cau_mat_tieng: i.cau_mat_tieng || [], chua_kiem_giong: !!i.chua_kiem_giong })));
+      if (p === '/api/ct/ds') return json(await dsPhim(env, new URL(req.url), 'ct-', i => ({ tranh_can_xem: i.tranh_can_xem || [], giong_du_phong: !!i.giong_du_phong, kieu: i.kieu || 'mau_nuoc', dang: i.dang || null, doc_chua_ro: i.doc_chua_ro || [], cau_mat_tieng: i.cau_mat_tieng || [], chua_kiem_giong: !!i.chua_kiem_giong })));
+      if (p === '/api/ct/dang' && req.method === 'POST') {      // xếp lịch đăng một phim đã dựng, sau khi người dùng xem
+        const id = String((await req.json()).id || '').replace(/[^a-z0-9]/g, '');
+        const rel = id && await ghJson(env, `/releases/tags/ct-${id}`);
+        if (!rel) return err('Không tìm thấy phim này.', 404);
+        const r = await gh(env, '/actions/workflows/dang-co-tich.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id } }) });
+        return r.ok ? json({ ok: true }) : err('GitHub không nhận lệnh đăng (' + r.status + ').', 502);
+      }
       if (p === '/api/ct/xoa' && req.method === 'POST') {
         const id = String((await req.json()).id || '').replace(/[^a-z0-9]/g, '');
         const rel = id && await ghJson(env, `/releases/tags/ct-${id}`);

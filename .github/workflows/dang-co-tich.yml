@@ -1,0 +1,28 @@
+name: Dang phim co tich
+run-name: "dang ${{ inputs.job_id }}"
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "Mã phim đã dựng xong"
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: dang-ct-${{ inputs.job_id }}
+jobs:
+  dang:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xep lich dang
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_ID: ${{ inputs.job_id }}
+          TOVID_API: ${{ secrets.TOVID_API }}
+        run: |
+          gh release download "ct-$JOB_ID" -D out
+          python3 -u co_tich/dang.py out --duyet
+          gh release edit "ct-$JOB_ID" --notes-file out/info.json
+          gh release upload "ct-$JOB_ID" out/info.json --clobber
