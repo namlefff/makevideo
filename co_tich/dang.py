@@ -53,5 +53,6 @@ def main(thu_muc, duyet=False):
         elif not os.environ.get('TOVID_API', '').strip(): raise RuntimeError('Chưa có TOVID_API trong GitHub Secrets.')
         else: i['dang'] = dang(thu_muc, i)
     except Exception as e: i['dang'] = dict(state='loi', loi=str(e)[:250] or type(e).__name__)
+    i['dang']['luc'] = int(time.time())      # để trang web biết đây là kết quả mới
     json.dump(i, open(p, 'w', encoding='utf-8'), ensure_ascii=False); print('Đăng bài:', json.dumps(i['dang'], ensure_ascii=False))
 if __name__ == '__main__': main(sys.argv[1], '--duyet' in sys.argv)
