@@ -98,7 +98,7 @@ def tach_dau(s):
         else: d['ten' if m[1].upper() == 'TÊN' else 'nhan'] = m[2].strip()
     return d, '\n'.join(con).strip()
 _LOAI = 'nam|nu|be_trai|be_gai|ong (ông lão, ông Bụt)|ba (bà lão)|gian (kẻ gian xảo, lừa lọc)|di_ghe (dì ghẻ, mụ độc ác)|du (yêu quái, chằn tinh, thú dữ như hổ, sói)'
-_TRANH = f'''- "nhan_vat": mọi nhân vật xuất hiện trong tranh, [{{"ten": tên trong truyện, "loai": một trong {_LOAI}, "ta": tả ngoại hình bằng TIẾNG ANH, 12-25 từ: loài/tuổi, màu, trang phục mặc SUỐT truyện, nét riêng để phân biệt. Thứ chỉ mang trong một lúc (cải trang, đội mũ của người khác, cầm đồ vật, vẻ mặt) thì KHÔNG ghi ở đây, chỉ ghi vào "tranh" của đúng cảnh đó}}].
+_TRANH = f'''- "nhan_vat": mọi nhân vật xuất hiện trong tranh, [{{"ten": tên trong truyện, "loai": một trong {_LOAI}, "ta": tả ngoại hình bằng TIẾNG ANH, 12-25 từ: loài/tuổi, màu, trang phục mặc SUỐT truyện, nét riêng NHÌN THẤY ĐƯỢC để phân biệt (không ghi tính cách hay tâm trạng như vui vẻ, thông minh, chăm chỉ). Thứ chỉ mang trong một lúc (cải trang, đội mũ của người khác, cầm đồ vật, vẻ mặt) thì KHÔNG ghi ở đây, chỉ ghi vào "tranh" của đúng cảnh đó}}].
 - Mỗi cảnh có "tranh": tả MỘT khoảnh khắc bằng TIẾNG ANH, 25-50 từ, nói rõ nơi chốn, ai làm gì, đứng ở đâu; "co": danh sách "ten" (chép y nguyên trong nhan_vat) của ĐÚNG những nhân vật nhìn thấy trong tranh; và "so": số lượng chính xác bằng TIẾNG ANH, ví dụ "exactly one wolf and two pigs". Tối đa 4 nhân vật mỗi tranh; ai không cần cho khoảnh khắc đó thì không đưa vào. Mỗi nhân vật trong nhan_vat là MỘT cá thể, không gộp nhóm. Không có gì đáng sợ, không máu me.'''
 def cat_cau(s, dai=28):
     """Lời truyện -> [(người nói hoặc '', câu)], mỗi câu vừa một lượt phụ đề, không mất chữ nào."""
@@ -206,7 +206,7 @@ def them_tranh(kb):
         try:
             d = hoi(f'''You are the storyboard artist of a picture-book film for children aged 3-8. Each scene below is split into parts; the narrator reads the Vietnamese text of a part while ONE picture is shown. Write one picture per part.
 Return ONLY JSON: {{"canh": [{{"khi": "...", "anh": [{{"tranh": "...", "co": ["..."], "so": "..."}}]}}]}} with exactly {len(K)} scenes, and in each scene exactly as many pictures as parts, in order.
-- "tranh": ENGLISH, 25-45 words, ONE moment that shows exactly what its part says: where, who does what, the facial expression that fits the words. All pictures of a scene stay in the same place with the same light.
+- "tranh": ENGLISH, 25-45 words, ONE moment that shows exactly what its part says (a closing moral or good-night line gets a calm happy picture of the good characters, never the villain): where, who does what, the facial expression that fits the words. All pictures of a scene stay in the same place with the same light.
 - Vary the framing and say it first: the first picture of a scene is a "Wide shot", later ones are a "Close-up" of a face, hands or object, a "Medium shot", "Low angle" or "View from behind". A scene with one picture may use any framing; at most half of all pictures in the film are wide shots. Never repeat the previous picture.
 - "co": names (copied exactly from CHARACTERS) of ONLY the characters visible in that picture, 1-3 if possible, at most 4; a close-up usually shows one or two. Every person mentioned in "tranh" must be in "co": if someone is outside the frame, do not mention them at all. [] if nobody is visible. "so": exact count in English, e.g. "exactly one wolf and two pigs", or "no characters".
 - Temporary things (a disguise, a held object) belong in "tranh" of every picture where they are still worn or held.
@@ -245,7 +245,8 @@ def soat(p, c, co, vang, lai=1):
         d = hoi(f'''Inspect this storybook picture like a strict proofreader. First list EVERY character you can see, one by one, left to right, including those partly hidden, small, seen from behind, in windows or in the background. Paintings on walls and tiny insects do not count.
 Then compare with what is allowed.
 MUST appear, once each: {co}. Expected total: {c["so"]}.
-MUST NOT appear: {vang or "anyone else"}. Any extra or duplicated character is an error.
+MUST NOT appear: {vang or "anyone else"}. Any extra or duplicated character is an error, and so is a body part (arm, hand, tail) that belongs to nobody in the picture.
+Identify characters only by species, age, clothes and colours. IGNORE mood, facial expression, pose, closed eyes, personality words and small details that are merely hidden or turned away: these are never errors. A character cropped by the frame or seen from behind still counts as present.
 Return ONLY JSON: {{"thay": ["short description of each character seen"], "thua": ["each extra or duplicated character"], "thieu": ["each missing character"], "meo": ["bodies merged together, extra limbs or heads"]}}''', anh_nho(p), 3000, cho=45, luot=3)
         L = {k: [str(x) for x in d.get(k) or []] for k in ('thua', 'thieu', 'meo')}
         return sum(map(len, L.values())), '; '.join(f'{n}: {", ".join(L[k])}' for k, n in (('thua', 'extra characters'), ('thieu', 'missing'), ('meo', 'deformed')) if L[k])
@@ -294,6 +295,6 @@ def ve_het(kb, tam, kieu='mau_nuoc'):
             if p: ds.append(dict(tep=p, cau=a['cau'], phan=a['phan'])); dau = dau or du_lieu(p)
         if kieu == 'pixel': [o_vuong(x['tep']) for x in ds]
         return ds
-    with ThreadPoolExecutor(6) as x: ds = list(x.map(canh, range(len(kb['canh']))))
+    with ThreadPoolExecutor(8) as x: ds = list(x.map(canh, range(len(kb['canh']))))
     log('Vẽ xong', sum(map(len, ds)), 'tranh')
     return ds, sorted(set(bao))
