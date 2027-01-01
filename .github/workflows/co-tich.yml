@@ -9,6 +9,14 @@ on:
       job:
         description: "Nội dung (JSON: script, gon, giong_ke, nhac)"
         required: true
+  workflow_call:      # co-tich-loat.yml gọi cho từng phim
+    inputs:
+      job_id:
+        type: string
+        required: true
+      job:
+        type: string
+        required: true
 permissions:
   contents: write
 concurrency:
@@ -71,6 +79,7 @@ jobs:
           # GitHub chỉ che cả chuỗi KHOA_1|KHOA_2, nên che thêm từng khoá
           (IFS='|'; for k in $SENSENOVA_API_KEY; do [ -n "$k" ] && echo "::add-mask::$k"; done)
           printf '%s' "$JOB" > job.json
+          node co_tich/lay_link.mjs job.json out
           ~/venv/bin/python -u co_tich/lam_phim.py job.json out
       - name: Xep lich dang len kenh
         if: fromJSON(inputs.job).dang == true

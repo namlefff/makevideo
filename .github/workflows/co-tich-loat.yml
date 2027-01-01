@@ -1,0 +1,26 @@
+name: Dung nhieu phim co tich
+run-name: "loat ${{ inputs.loat_id }}"
+on:
+  workflow_dispatch:
+    inputs:
+      loat_id:
+        description: "Mã đợt"
+        required: true
+      ds:
+        description: 'JSON: [{"id": mã phim, "job": chuỗi JSON của phim}]'
+        required: true
+permissions:
+  contents: write
+jobs:
+  phim:
+    name: ${{ matrix.phim.id }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2      # hai phim một lúc, kẻo các khoá vẽ tranh bị nghẽn
+      matrix:
+        phim: ${{ fromJSON(inputs.ds) }}
+    uses: ./.github/workflows/co-tich.yml
+    with:
+      job_id: ${{ matrix.phim.id }}
+      job: ${{ matrix.phim.job }}
+    secrets: inherit

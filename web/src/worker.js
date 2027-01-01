@@ -17,6 +17,7 @@ const PH_WF = 'phim-hay.yml';         // phim hoạt hình 2D, máy dựng ở k
 const AM_WF = 'anime.yml';            // phim anime vẽ bằng code, máy dựng ở anime/
 const DT_WF = 'doi-that.yml';         // phim "Đời thật" (du học, xã hội), máy dựng ở phim_bo/
 const KT_WF = 'kich-tinh.yml';        // phim kịch tính (tổng tài, thần y, xuyên không), máy dựng ở tong_tai/
+const CT_LOAT_WF = 'co-tich-loat.yml', CT_LOAT_MAX = 14;      // dựng nhiều truyện từ link, tối đa 7 ngày x 2 bài
 const CT_WF = 'co-tich.yml';          // phim tranh cổ tích (SenseNova vẽ), máy dựng ở co_tich/
 const enc = new TextEncoder();
 
@@ -260,6 +261,18 @@ async function phSaveUser(env, list, sha, message) {
 }
 
 // ---------- trạng thái một video ----------
+const ctMa = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+/** Lựa chọn dựng phim cổ tích mà trang gửi lên, đã lọc sạch. */
+const ctChon = d => ({ gon: d.gon !== false, kieu: String(d.kieu || 'mau_nuoc').replace(/[^a-z_]/g, '').slice(0, 20), giong_ke: String(d.giong_ke || '').slice(0, 30), nhac: String(d.nhac || '').replace(/[^a-z0-9_]/g, '').slice(0, 50), nhac_vol: 50, dang: d.dang === true });
+/** Tải một truyện trên nhacotich.com -> {ten, text} hoặc {loi, ma}. */
+async function ctTruyen(url) {
+  const u = linkTruyen(url);
+  if (!u) return { loi: 'Link chưa đúng. Hãy dán link một truyện, ví dụ https://nhacotich.com/truyen/ba-chu-lon-con/', ma: 400 };
+  let r; try { r = await fetch(u, { signal: AbortSignal.timeout(15000) }); } catch { return { loi: 'Trang nhacotich.com chưa trả lời, hãy thử lại.', ma: 502 }; }
+  if (!r.ok) return { loi: r.status === 404 ? 'Không có truyện này trên nhacotich.com.' : 'Trang nhacotich.com báo lỗi ' + r.status + ', hãy thử lại.', ma: 502 };
+  const t = docTruyen(await r.text());
+  return t ? { url: u, ...t } : { loi: 'Trang này không có phần lời truyện để lấy.', ma: 422 };
+}
 async function status(env, id, loai = 'job', wf = WF) {
   const rel = await ghJson(env, `/releases/tags/${loai}-${id}`);
   if (rel) {
@@ -549,19 +562,44 @@ export default {
         return new Response(r.body, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=86400' } });
       }
       if (p === '/api/ct/link' && req.method === 'POST') {
-        const u = linkTruyen((await req.json()).url);
-        if (!u) return err('Link chưa đúng. Hãy dán link một truyện, ví dụ https://nhacotich.com/truyen/ba-chu-lon-con/');
-        let r; try { r = await fetch(u, { signal: AbortSignal.timeout(15000) }); } catch { return err('Trang nhacotich.com chưa trả lời, hãy thử lại.', 502); }
-        if (!r.ok) return err(r.status === 404 ? 'Không có truyện này trên nhacotich.com.' : 'Trang nhacotich.com báo lỗi ' + r.status + ', hãy thử lại.', 502);
-        const t = docTruyen(await r.text());
-        return t ? json({ ok: true, ...t }) : err('Trang này không có phần lời truyện để lấy. Hãy dán chữ vào khung.', 422);
+        const t = await ctTruyen((await req.json()).url);
+        return t.loi ? err(t.loi, t.ma) : json({ ok: true, ...t });
+      }
+      if (p === '/api/ct/links' && req.method === 'POST') {      // kiểm tra nhiều link trước khi dựng
+        const L = [...new Set(((await req.json()).urls || []).map(x => String(x).trim()).filter(Boolean).map(x => linkTruyen(x) || x))];
+        if (!L.length) return err('Chưa có link nào.');
+        if (L.length > CT_LOAT_MAX) return err(`Mỗi lần tối đa ${CT_LOAT_MAX} truyện, bạn đang dán ${L.length}.`);
+        const [rels, ...T] = await Promise.all([ghJson(env, '/releases?per_page=100'), ...L.map(ctTruyen)]), co = new Set();
+        for (const r of rels || []) if (r.tag_name.startsWith('ct-')) try { const i = JSON.parse(r.body || '{}'); if (i.ok) co.add(String(i.title).toLowerCase()); } catch { /* bỏ qua */ }
+        return json({ ok: true, ds: T.map((t, i) => t.loi ? { url: L[i], loi: t.loi } : t.text.length > 9000 ? { url: L[i], ten: t.ten, loi: 'Truyện dài quá 9000 ký tự, hãy dán chữ và chia thành nhiều phần.' } : { url: t.url, ten: t.ten, da_co: co.has(t.ten.toLowerCase()) }) });
+      }
+      if (p === '/api/ct/taoloat' && req.method === 'POST') {
+        const d = await req.json(), L = [...new Set((d.urls || []).map(linkTruyen).filter(Boolean))];
+        if (!L.length || L.length > CT_LOAT_MAX) return err(`Cần từ 1 đến ${CT_LOAT_MAX} link truyện.`);
+        const loat = ctMa(), ids = L.map((_, i) => ctMa() + i.toString(36)), chon = ctChon(d);
+        const ds = JSON.stringify(L.map((url, i) => ({ id: ids[i], job: JSON.stringify({ id: ids[i], url, ...chon }) })));
+        const r = await gh(env, `/actions/workflows/${CT_LOAT_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { loat_id: loat, ds } }) });
+        if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
+        return json({ ok: true, loat, ids });
+      }
+      const ctl = p.match(/^\/api\/ct\/loat\/([a-z0-9]+)$/);
+      if (ctl) {      // tiến độ một đợt: mỗi phim cho | dang | xong | loi
+        const ids = (new URL(req.url).searchParams.get('ids') || '').split(',').filter(x => /^[a-z0-9]+$/.test(x)).slice(0, CT_LOAT_MAX);
+        const [rels, runs] = await Promise.all([ghJson(env, '/releases?per_page=100'), ghJson(env, `/actions/workflows/${CT_LOAT_WF}/runs?per_page=20`)]);
+        const run = (runs && runs.workflow_runs || []).find(r => r.display_title === 'loat ' + ctl[1]), js = run && await ghJson(env, `/actions/runs/${run.id}/jobs?per_page=50`);
+        return json({ ds: ids.map(id => {
+          const rel = (rels || []).find(r => r.tag_name === 'ct-' + id);
+          if (rel) { let i = {}; try { i = JSON.parse(rel.body || '{}'); } catch { /* bỏ qua */ } return i.ok ? { id, state: 'xong' } : { id, state: 'loi', error: i.error || 'Máy dựng báo lỗi.' }; }
+          const j = (js && js.jobs || []).find(x => x.name.startsWith(id));
+          if (run && run.status === 'completed' || j && j.status === 'completed') return { id, state: 'loi', error: 'Máy dựng bị dừng giữa chừng.' };
+          return { id, state: j && j.status === 'in_progress' ? 'dang' : 'cho' };
+        }) });
       }
       if (p === '/api/ct/tao' && req.method === 'POST') {
         const d = await req.json(), script = String(d.script || '');
         if (script.trim().length < 40) return err('Truyện quá ngắn.');
         if (script.length > 9000) return err('Truyện quá dài (tối đa 9000 ký tự). Hãy chia thành nhiều phần.');
-        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-        const job = JSON.stringify({ id, script, gon: d.gon !== false, kieu: String(d.kieu || 'mau_nuoc').replace(/[^a-z_]/g, '').slice(0, 20), giong_ke: String(d.giong_ke || '').slice(0, 30), nhac: String(d.nhac || '').replace(/[^a-z0-9_]/g, '').slice(0, 50), nhac_vol: 50, dang: d.dang === true });
+        const id = ctMa(), job = JSON.stringify({ id, script, ...ctChon(d) });
         const r = await gh(env, `/actions/workflows/${CT_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
         return json({ ok: true, id });
