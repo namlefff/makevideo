@@ -247,7 +247,7 @@ Then compare with what is allowed.
 MUST appear, once each: {co}. Expected total: {c["so"]}.
 MUST NOT appear: {vang or "anyone else"}. Any extra or duplicated character is an error, and so is a body part (arm, hand, tail) that belongs to nobody in the picture.
 Identify characters only by species, age, clothes and colours. IGNORE mood, facial expression, pose, closed eyes, personality words and small details that are merely hidden or turned away: these are never errors. A character cropped by the frame or seen from behind still counts as present.
-Return ONLY JSON: {{"thay": ["short description of each character seen"], "thua": ["each extra or duplicated character"], "thieu": ["each missing character"], "meo": ["bodies merged together, extra limbs or heads"]}}''', anh_nho(p), 3000, cho=45, luot=3)
+Return ONLY JSON: {{"thay": ["short description of each character seen"], "thua": ["each extra or duplicated character"], "thieu": ["each missing character"], "meo": ["bodies merged together, extra limbs or heads"]}}''', anh_nho(p), 3000 if lai else 8000, cho=45, luot=3)
         L = {k: [str(x) for x in d.get(k) or []] for k in ('thua', 'thieu', 'meo')}
         return sum(map(len, L.values())), '; '.join(f'{n}: {", ".join(L[k])}' for k, n in (('thua', 'extra characters'), ('thieu', 'missing'), ('meo', 'deformed')) if L[k])
     except Exception as e:
@@ -280,8 +280,8 @@ def ve_het(kb, tam, kieu='mau_nuoc'):
             sai, loi = soat(thu, c, ta, vang); log(f'  tranh {i + 1}{"abcdefgh"[j]} lần {lan + 1}:', 'đúng' if sai == 0 else 'chưa soát được' if sai is None else 'sai ' + loi[:140])
             diem = 1.5 if sai is None else sai
             if tot is None or diem < tot: tot = diem; os.replace(thu, ra)      # giữ bản ít lỗi nhất
-            if not sai: break
-            sua = f' The previous attempt was wrong ({loi[:200]}). Correct this.'; noi = [] if lan else noi      # sai hai lần thì bỏ tranh trước ra, kẻo nó kéo thêm người vào
+            if sai == 0: break      # không soát được thì vẽ lại, đừng tin bừa
+            sua = f' The previous attempt was wrong ({loi[:200]}). Correct this.' if loi else ''; noi = [] if lan else noi      # sai hai lần thì bỏ tranh trước ra, kẻo nó kéo thêm người vào
         if j and (tot or sai is None): log(f'  bỏ tranh {i + 1}{"abcdefgh"[j]}, giữ tranh trước lâu hơn'); return None      # tranh phụ mà vẫn sai thì thôi, không để lọt vào phim
         if tot and not j: bao.append(i + 1)
         return ra
